@@ -1,6 +1,6 @@
 # ==============================================================================
-# ScholarGraph Backend ML & LangGraph Agent Service
-# Optimized CPU build (~377 MB runtime corpus + pre-cached SciBERT encoder)
+# ScholarGraph Backend ML & LangGraph Agent Service (CUDA PyTorch)
+# Includes ~377 MB runtime corpus + pre-cached SciBERT encoder
 # ==============================================================================
 FROM python:3.11-slim
 
@@ -12,12 +12,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /app
 
-# Install CPU-only PyTorch wheel first (avoids ~2.5 GB unused Linux CUDA binaries)
-RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.2.0"
+# Install CUDA 12.8 PyTorch wheel first (matches local cu128 setup; falls back to CPU if no GPU attached)
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cu128 "torch>=2.2.0"
 
-# Install application dependencies
+# Install application dependencies (retain CUDA 12.8 PyTorch index)
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --extra-index-url https://download.pytorch.org/whl/cu128 -r requirements.txt
 
 # Pre-cache SciBERT model & tokenizer so startup works fast and offline during demos
 RUN python -c "from transformers import AutoTokenizer, AutoModel; \

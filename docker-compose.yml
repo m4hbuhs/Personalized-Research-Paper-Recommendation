@@ -13,6 +13,14 @@ services:
       - scholargraph_discussions:/app/db
     expose:
       - "8000"
+    # Attach NVIDIA GPU inside Docker (remove this deploy block on CPU-only hosts)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
       interval: 15s

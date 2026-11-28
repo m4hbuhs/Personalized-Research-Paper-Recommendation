@@ -114,7 +114,7 @@ MajorProject/
 
 ### 1. Environment Setup
 ```powershell
-git clone https://github.com/62m4hbuhs/Personalized-Research-Paper-Recommendation.git
+git clone https://github.com/m4hbuhs/Personalized-Research-Paper-Recommendation.git
 cd Personalized-Research-Paper-Recommendation
 
 python -m venv myenv
@@ -152,7 +152,7 @@ Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** (or **[http://127.0.0.1:
 ScholarGraph supports containerized deployment via Docker Compose, separating the presentation tier from the ML inference engine while persisting peer discussions in a dedicated Docker volume:
 
 - **`web` (`scholargraph-web` — `nginx:alpine`)**: Serves `frontend/index.html` with gzip compression and reverse-proxies `/api/*` and `/docs` to the backend service on port **`8080`**.
-- **`api` (`scholargraph-api` — `python:3.11-slim`)**: Runs FastAPI, SciBERT (pre-cached inside image), FAISS, GraphSAGE embeddings, LangGraph, and SQLite persistence (`scholargraph_discussions` volume at `/app/db/discussions.db`).
+- **`api` (`scholargraph-api` — `python:3.11-slim` + CUDA 12.8 PyTorch)**: Runs FastAPI, SciBERT (pre-cached inside image), FAISS, GraphSAGE embeddings, LangGraph, and SQLite persistence (`scholargraph_discussions` volume at `/app/db/discussions.db`).
 
 ```powershell
 # Make sure Docker Desktop is running, then build & start both containers:
