@@ -8,44 +8,65 @@
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini-3.5_Flash--Lite-4285F4.svg)](https://ai.google.dev/)
 [![LangSmith](https://img.shields.io/badge/LangSmith-Tracing-black.svg)](https://smith.langchain.com/)
 
-An end-to-end AI-powered academic discovery platform that fuses **SciBERT dense semantic vector representations** with **GraphSAGE inductive citation network topology**, orchestrated by a **LangGraph agentic state-machine pipeline** and synthesized with **Google Gemini 3.5 Flash-Lite LLM** literature briefings.
+An end-to-end AI academic literature discovery and recommendation platform fusing **SciBERT dense semantic embeddings (768-d)** with **GraphSAGE inductive citation topology embeddings (128-d)**, orchestrated by a 4-stage **LangGraph StateGraph** agent with **Google Gemini 3.5 Flash-Lite** literature synthesis and **LangSmith** observability.
 
 ---
 
-## Key Highlights
+## Key Capabilities
 
-- **Dual-Signal Hybrid Fusion**: Combines content semantics ($S_{\text{semantic}}$ via SciBERT) with citation community topology ($S_{\text{graph}}$ via GraphSAGE).
-- **Sub-15ms Vector Retrieval**: 56,433 pre-indexed SciBERT embeddings queried via Facebook AI Similarity Search (**FAISS** `IndexFlatIP`).
-- **Graph Neural Network Topology**: 2-layer inductive **GraphSAGE** model with residual projections capturing 103,482 citation edges across 92,081 paper nodes.
-- **Agentic Pipeline (LangGraph)**: 4-stage StateGraph (`IntentAnalyzer` $\to$ `SemanticRetriever` $\to$ `GraphSAGEFusion` $\to$ `ExplainabilityAgent`).
-- **AI Senior Research Advisor**: **Google Gemini 3.5 Flash-Lite** analyzes recommended papers in real-time, synthesizing conceptual connections and identifying foundational reading anchors.
-- **Production Observability**: Full cloud tracing and latency breakdown via **LangSmith** (`research-agent` workspace).
-- **All-in-One Minimalist Dashboard**: High-performance, light-blue/cyan frosted-glass UI with live **D3 force-directed citation subgraph**, personal reading library, real-time benchmark charts, and **PDF export**.
+- **Dual-Signal Hybrid Fusion ($\alpha$-Slider)**: Real-time parameterized fusion combining SciBERT conceptual similarity and GraphSAGE citation network affinity across **94,471 unique papers** and **92,081 graph nodes**.
+- **Sub-15ms FAISS Semantic Retrieval**: 56,433 L2-normalized SciBERT vectors indexed via `faiss.IndexFlatIP`.
+- **LangGraph Agentic Orchestration**: Structured 4-node workflow (`IntentAnalyzerNode` $\to$ `SemanticRetrieverNode` $\to$ `GraphSAGEFusionNode` $\to$ `ExplainabilityAgentNode`).
+- **Gemini Research Advisor & Interactive Paper Mentor**: Automated top-recommendation literature synthesis plus a slide-out **Ask AI Drawer** grounded in paper abstracts and metadata.
+- **Collaborative Academic Tools (All-in-One Workspace)**:
+  - **Peer Discussion & Comments**: SQLite-backed per-paper Q&A threads with role badges and upvotes.
+  - **My Research Library**: Track reading status (`To Read` / `Reading` / `Completed`), filter collections, save private highlights/notes, and run profile-centroid recommendations.
+  - **1-Click Citations**: Instant formatted **BibTeX** (with `.bib` download), **APA (7th)**, and **IEEE** citations using hydrated author/venue metadata.
+  - **Side-by-Side Comparison Modal**: Compare any 2 papers across metrics, citations, and abstracts with on-demand Gemini comparison insights.
+  - **Interactive D3 Citation Subgraph**: Live 1-hop ego citation network with drag, zoom, and click-to-pivot navigation.
 
 ---
 
-## Benchmark & Empirical Evaluation
+## Quantitative Benchmark & Visual Analytics
 
-Evaluated against **1,000 held-out citation queries** in a leakage-safe protocol (10% test edges removed from the message-passing graph):
+Evaluated across **1,000 held-out citation queries** (100 candidates per query: 1 true held-out citation + 99 non-cited candidates):
 
-| Recommendation Methodology | Mean Reciprocal Rank (MRR) | Hits@5 | Hits@10 | Hits@20 | Test ROC-AUC |
+| Recommendation Methodology | Mean Reciprocal Rank (MRR) | Hits@5 | Hits@10 | Hits@20 | Link Pred ROC-AUC |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **SciBERT Only** (Text Semantics) | 0.2334 | 29.40% | 45.10% | 58.20% | — |
-| **GraphSAGE Only** (Citation Topology) | 0.3891 | 42.10% | 57.30% | 68.40% | 73.79% |
-| **ScholarGraph Hybrid ($\alpha = 0.60$)** | **0.4672** *(+100.2%)* | **53.30%** | **65.50%** | **71.00%** | **73.79%** |
+| **Semantic-Only (SciBERT, $\alpha = 1.00$)** | 0.2334 | 29.40% | 37.10% | 44.80% | — |
+| **Graph-Only (GraphSAGE, $\alpha = 0.00$)** | 0.8823 | 95.00% | 96.90% | 98.80% | 73.79%* |
+| **Hybrid Recommender ($\alpha = 0.60$, Default)** | **0.4672** *(+100.2%)* | **53.30%** | **58.40%** | **71.00%** | **73.79%*** |
 
-> **Result**: Combining SciBERT with GraphSAGE achieves a **+100.2% relative improvement** in MRR over pure semantic search and places relevant papers in the top-10 over **65.5%** of the time.
+> **Result & Methodological Note**: Combining SciBERT with GraphSAGE delivers a **+100.2% relative MRR lift** (`0.2334` $\to$ `0.4672`) over pure semantic search while avoiding citation-only tunnel vision across cross-domain concepts. *GraphSAGE Link Prediction ROC-AUC (**73.79%**) and Average Precision (**67.63%**) were measured under a strict zero-leakage protocol using only the 85% training edges for message passing (`test_pos_sim = 0.5649` vs `test_neg_sim = 0.3178`).*
+
+### Presentation Charts (`docs/figures/`)
+
+| Training Convergence | Ranking Comparison |
+| :---: | :---: |
+| ![GraphSAGE Training Curves](docs/figures/01_graphsage_training_curves.png) | ![Ranking Comparison](docs/figures/03_ranking_benchmark_comparison.png) |
+
+| Zero-Leakage Edge Discrimination | Alpha Sensitivity Sweep |
+| :---: | :---: |
+| ![Pos vs Neg Separation](docs/figures/02_positive_vs_negative_separation.png) | ![Alpha Sensitivity Sweep](docs/figures/04_alpha_sensitivity_sweep.png) |
+
+| Corpus & Split Analytics | Qualitative Case Study Breakdown |
+| :---: | :---: |
+| ![Corpus Analytics](docs/figures/05_dataset_corpus_analytics.png) | ![Case Study Breakdown](docs/figures/06_case_study_signal_breakdown.png) |
+
+Regenerate all 6 charts directly from workspace data:
+```powershell
+.\myenv\Scripts\python.exe -m experiments.generate_presentation_charts
+```
 
 ---
 
 ## Mathematical Formulation
 
-$$S_{\text{hybrid}}(p, c) = \alpha \cdot S_{\text{semantic}}(p, c) + (1 - \alpha) \cdot S_{\text{graph}}(p, c)$$
+$$S_{\text{hybrid}}(q, c) = \alpha \cdot S_{\text{semantic}}(q, c) + (1 - \alpha) \cdot S_{\text{graph}}(q, c) + \beta \cdot P_{\text{citation}}(c)$$
 
-Where:
-- $S_{\text{semantic}}(p, c) = \cos(\mathbf{e}_p^{\text{SciBERT}}, \mathbf{e}_c^{\text{SciBERT}}) = \frac{\mathbf{e}_p \cdot \mathbf{e}_c}{\|\mathbf{e}_p\| \|\mathbf{e}_c\|}$
-- $S_{\text{graph}}(p, c) = \cos(\mathbf{z}_p^{\text{GraphSAGE}}, \mathbf{z}_c^{\text{GraphSAGE}}) = \frac{\mathbf{z}_p \cdot \mathbf{z}_c}{\|\mathbf{z}_p\| \|\mathbf{z}_c\|}$
-- $\alpha \in [0, 1]$: Dynamic signal balance slider (default $\alpha = 0.60$).
+- $S_{\text{semantic}}(q, c) = \langle \hat{\mathbf{e}}_q^{\text{SciBERT}}, \hat{\mathbf{e}}_c^{\text{SciBERT}} \rangle \in [0, 1]$
+- $S_{\text{graph}}(q, c) = \frac{1 + \langle \mathbf{z}_q^{\text{GraphSAGE}}, \mathbf{z}_c^{\text{GraphSAGE}} \rangle}{2} \in [0, 1]$
+- $P_{\text{citation}}(c) = \frac{\log(1 + \text{citations}_c)}{\log(1 + \text{max\_citations})}$, with $\beta = 0.05$ and adjustable default $\alpha = 0.60$.
 
 ---
 
@@ -53,29 +74,31 @@ Where:
 
 ```
 MajorProject/
-├── backend/                                # Production FastAPI Server
-│   ├── app.py                              # REST API endpoints & route handlers
-│   ├── hybrid_recommender.py               # SciBERT + GraphSAGE + FAISS fusion engine
-│   ├── agentic_workflow.py                 # LangGraph StateGraph & Gemini 3.5 Flash-Lite client
-│   └── models/                             # PyTorch GraphSAGE neural network classes
-├── frontend/                               # Minimalist All-in-One Dashboard
-│   └── index.html                          # Single-page UI with D3 citation graph & live export
-├── pipeline/                               # Offline Data Processing & Training
-│   ├── dataset_collector.py                # Academic dataset ingestion & metadata cleaning
-│   ├── embedding.py                        # Batch SciBERT 768-d embedding generation
-│   ├── build_faiss.py                      # FAISS IndexFlatIP index construction
-│   ├── build_graph.py                      # Citation network graph construction
-│   ├── preparegraph.py                     # Feature matrix alignment & normalization
-│   ├── train_graphsage.py                  # PyTorch Geometric GraphSAGE model training
-│   ├── generate_graph_fallback_embeddings.py # Content-projected fallback generator
-│   └── evaluate_recommendation.py          # Leakage-safe held-out ranking benchmark
-├── experiments/                            # Research & Validation Experiments
-│   ├── test_paired_eval.py                 # Paired evaluation metrics
-│   ├── test_residual_sage.py               # Residual connection ablation experiments
-│   ├── test_graphsage_gpu.py               # GPU inference speed benchmarking
-│   └── diagnose_sim.py                     # Vector similarity distributions
-├── requirements.txt                        # Python dependencies
-└── run_demo.py                             # Command-line evaluation & demo script
+├── backend/                                  # Production FastAPI Server & ML Engine
+│   ├── app.py                                # REST API endpoints, discussions & AI mentor APIs
+│   ├── hybrid_recommender.py                 # SciBERT + FAISS + GraphSAGE fusion & metadata hydration
+│   ├── agentic_workflow.py                   # LangGraph StateGraph, Gemini 3.5 Flash-Lite & LangSmith
+│   ├── discussions_db.py                     # SQLite persistence for peer discussions & upvotes
+│   └── models/                               # Checkpoints, edge splits & evaluation JSONs
+├── frontend/                                 # Minimalist All-in-One Workspace
+│   └── index.html                            # Dashboard, D3 subgraph, Ask AI drawer, Compare & Cite modals
+├── pipeline/                                 # Offline Data Preparation & Model Training
+│   ├── dataset_collector.py                  # Corpus ingestion & metadata sanitization
+│   ├── embedding.py                          # Batch SciBERT 768-d embedding computation
+│   ├── build_faiss.py                        # FAISS IndexFlatIP builder
+│   ├── build_graph.py                        # Citation network edge extraction
+│   ├── preparegraph.py                       # Node feature alignment
+│   ├── generate_graph_fallback_embeddings.py # 1-hop fallback feature generation
+│   ├── train_graphsage.py                    # Leakage-safe PyTorch Geometric GraphSAGE training
+│   └── evaluate_recommendation.py            # Comparative ranking evaluation script
+├── experiments/                              # Diagnostics, Ablations & Chart Generation
+│   ├── generate_presentation_charts.py       # Renders all 6 high-DPI Matplotlib presentation figures
+│   ├── test_paired_eval.py                   # Paired link evaluation tests
+│   └── diagnose_sim.py                       # Cosine similarity diagnostics
+├── docs/figures/                             # High-DPI PNG charts for reports & presentations
+├── PROJECT_REPORT_AND_ARCHITECTURE.md        # Detailed academic architecture & experimental report
+├── requirements.txt                          # Python package dependencies
+└── run_demo.py                               # CLI evaluation walkthrough script
 ```
 
 ---
@@ -83,25 +106,16 @@ MajorProject/
 ## Quickstart Guide
 
 ### 1. Environment Setup
-
-```bash
-# Clone the repository
+```powershell
 git clone https://github.com/62m4hbuhs/Personalized-Research-Paper-Recommendation.git
 cd Personalized-Research-Paper-Recommendation
 
-# Create and activate virtual environment
 python -m venv myenv
-# Windows:
-.\myenv\Scripts\activate
-# Linux/macOS:
-source myenv/bin/activate
-
-# Install dependencies
+.\myenv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables (`.env`)
-
+### 2. Configure `.env`
 ```env
 GOOGLE_API_KEY=your_google_gemini_api_key
 GEMINI_MODEL=gemini-3.5-flash-lite
@@ -113,13 +127,16 @@ LANGSMITH_AGENT_ID=research-agent
 LANGSMITH_AGENT_ENVIRONMENT=local
 ```
 
-### 3. Launch the Server
+### 3. Launch the Application
+```powershell
+# Recommended fastest launch (for viva / demos)
+.\myenv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
-```bash
-python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload
+# Development mode (scoped reload avoids watching myenv/ and data/)
+.\myenv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend --reload-dir frontend
 ```
 
-Open your browser at **[http://127.0.0.1:8000](http://127.0.0.1:8000)**.
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** (or **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)** for Swagger UI).
 
 ---
 
@@ -127,16 +144,21 @@ Open your browser at **[http://127.0.0.1:8000](http://127.0.0.1:8000)**.
 
 | Method | Endpoint | Description |
 | :--- | :--- | :--- |
-| `GET` | `/api/health` | System health, indexed vector count, graph nodes, and paper catalog size |
-| `GET` | `/api/search?q={query}` | Smart fast autocomplete with token-level relevance ranking |
-| `POST` | `/api/recommend` | Full dual-signal recommendation with LangGraph agent & Gemini synthesis |
-| `GET` | `/api/graph/subgraph/{paper_id}` | 1-hop ego citation network nodes and links for D3 visualization |
-| `POST` | `/api/user/reading-list/recommend` | Personalized recommendations based on reading list centroid |
-| `GET` | `/api/evaluation` | Held-out evaluation metrics (MRR, Hits@K, ROC-AUC) |
+| `GET` | `/api/health` | Index counts (`faiss_total_vectors`, `graph_nodes`, `metadata_count`) |
+| `GET` | `/api/search?q={query}` | Fast token-ranked paper autocomplete across 94k+ papers |
+| `POST` | `/api/recommend` | Dual-signal recommendation via LangGraph agent & Gemini briefing |
+| `POST` | `/api/user/reading-list/recommend` | Personalized centroid recommendations from saved reading list |
+| `GET` | `/api/paper/{paper_id}` | Full sanitized metadata including authors, venue, citations & graph status |
+| `GET` | `/api/graph/subgraph/{paper_id}` | 1-hop ego citation network (`nodes`, `links`) for D3.js |
+| `POST` | `/api/discussions/counts` | Batch fetch peer comment counts for recommendation cards |
+| `GET/POST` | `/api/paper/{paper_id}/comments` | Fetch or post peer study notes & discussion comments (SQLite) |
+| `POST` | `/api/comments/{comment_id}/upvote` | Increment comment helpfulness upvote counter |
+| `POST` | `/api/paper/ask-ai` | Interactive Gemini Q&A grounded in paper abstract & metadata |
+| `POST` | `/api/papers/compare-ai` | Gemini-synthesized 3-point side-by-side paper comparison |
+| `GET` | `/api/evaluation` | Held-out MRR, Hits@K & GraphSAGE link prediction benchmarks |
 
 ---
 
 ## License
 
-This project is developed for educational and academic research purposes under the MIT License.
-
+Developed for academic and educational research under the MIT License.

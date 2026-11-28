@@ -1,0 +1,144 @@
+{
+  "alpha_sweep": [
+    {
+      "alpha": 0.0,
+      "MRR": 0.8823,
+      "Hits@5": 95.0,
+      "Hits@10": 96.9,
+      "Hits@20": 98.8
+    },
+    {
+      "alpha": 0.1,
+      "MRR": 0.8161,
+      "Hits@5": 93.5,
+      "Hits@10": 96.8,
+      "Hits@20": 98.2
+    },
+    {
+      "alpha": 0.2,
+      "MRR": 0.7264,
+      "Hits@5": 88.4,
+      "Hits@10": 94.8,
+      "Hits@20": 98.1
+    },
+    {
+      "alpha": 0.3,
+      "MRR": 0.6318,
+      "Hits@5": 78.8,
+      "Hits@10": 90.0,
+      "Hits@20": 96.9
+    },
+    {
+      "alpha": 0.4,
+      "MRR": 0.5587,
+      "Hits@5": 65.3,
+      "Hits@10": 80.2,
+      "Hits@20": 93.5
+    },
+    {
+      "alpha": 0.5,
+      "MRR": 0.5078,
+      "Hits@5": 57.4,
+      "Hits@10": 66.7,
+      "Hits@20": 85.0
+    },
+    {
+      "alpha": 0.6,
+      "MRR": 0.4672,
+      "Hits@5": 53.3,
+      "Hits@10": 58.4,
+      "Hits@20": 71.0
+    },
+    {
+      "alpha": 0.7,
+      "MRR": 0.4284,
+      "Hits@5": 50.5,
+      "Hits@10": 53.5,
+      "Hits@20": 59.1
+    },
+    {
+      "alpha": 0.8,
+      "MRR": 0.3863,
+      "Hits@5": 47.5,
+      "Hits@10": 51.0,
+      "Hits@20": 54.4
+    },
+    {
+      "alpha": 0.9,
+      "MRR": 0.3261,
+      "Hits@5": 41.7,
+      "Hits@10": 47.6,
+      "Hits@20": 51.7
+    },
+    {
+      "alpha": 1.0,
+      "MRR": 0.2334,
+      "Hits@5": 29.4,
+      "Hits@10": 37.1,
+      "Hits@20": 44.8
+    }
+  ],
+  "case_study_seed": {
+    "title": "How Powerful are Graph Neural Networks?",
+    "year": 2018,
+    "citations": 10562,
+    "paperId": "62ed9bf1d83c8db1f9cbf92ea2f57ea90ef683d9"
+  },
+  "case_study_top5": [
+    {
+      "rank": 1,
+      "title": "Hierarchical Graph Representation Learning with Differentiable Pooling",
+      "year": 2018,
+      "venue": "Neural Information Processing Systems",
+      "citationCount": 2612,
+      "hybrid_score": 0.9958,
+      "semantic_score": 0.9495,
+      "graph_score": 0.9882,
+      "explanation": "Strong dual alignment: high semantic topic overlap (94.9%) and dense citation community proximity (98.8%)."
+    },
+    {
+      "rank": 2,
+      "title": "Inductive Representation Learning on Large Graphs",
+      "year": 2017,
+      "venue": "Neural Information Processing Systems",
+      "citationCount": 21376,
+      "hybrid_score": 0.9942,
+      "semantic_score": 0.9432,
+      "graph_score": 0.973,
+      "explanation": "Strong dual alignment: high semantic topic overlap (94.3%) and dense citation community proximity (97.3%)."
+    },
+    {
+      "rank": 3,
+      "title": "Graph Convolutional Neural Networks for Web-Scale Recommender Systems",
+      "year": 2018,
+      "venue": "Knowledge Discovery and Data Mining",
+      "citationCount": 4315,
+      "hybrid_score": 0.9925,
+      "semantic_score": 0.9489,
+      "graph_score": 0.9758,
+      "explanation": "Strong dual alignment: high semantic topic overlap (94.9%) and dense citation community proximity (97.6%)."
+    },
+    {
+      "rank": 4,
+      "title": "Geom-GCN: Geometric Graph Convolutional Networks",
+      "year": 2020,
+      "venue": "International Conference on Learning Representations",
+      "citationCount": 1568,
+      "hybrid_score": 0.9899,
+      "semantic_score": 0.9525,
+      "graph_score": 0.974,
+      "explanation": "Strong dual alignment: high semantic topic overlap (95.3%) and dense citation community proximity (97.4%)."
+    },
+    {
+      "rank": 5,
+      "title": "Representation Learning on Graphs with Jumping Knowledge Networks",
+      "year": 2018,
+      "venue": "International Conference on Machine Learning",
+      "citationCount": 2473,
+      "hybrid_score": 0.988,
+      "semantic_score": 0.9448,
+      "graph_score": 0.9763,
+      "explanation": "Strong dual alignment: high semantic topic overlap (94.5%) and dense citation community proximity (97.6%)."
+    }
+  ]
+}

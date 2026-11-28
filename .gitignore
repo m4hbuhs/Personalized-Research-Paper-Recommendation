@@ -20,6 +20,3 @@ obsidian_vault/
 # Ignore scratch Jupyter Notebooks
 training/
 *.ipynb
-
-# Ignore duplicate markdown report
-PROJECT_REPORT_AND_ARCHITECTURE.md
