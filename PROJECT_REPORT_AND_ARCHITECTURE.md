@@ -204,22 +204,29 @@ MajorProject/
 ├── pipeline/                               # Offline corpus prep, SciBERT embeddings & GraphSAGE training
 ├── experiments/                            # Diagnostics & generate_presentation_charts.py
 ├── docs/figures/                           # 6 high-DPI Matplotlib presentation figures
+├── docker/                                 # Nginx gateway Dockerfile & reverse-proxy config
+├── Dockerfile                              # FastAPI ML inference container (CPU PyTorch + SciBERT cache)
+├── docker-compose.yml                      # Decoupled 2-container orchestration (web + api + volume)
+├── .dockerignore                           # Trims Docker build context from 1.27 GB to ~377 MB
+├── .env.example                            # Safe API key template
 ├── PROJECT_REPORT_AND_ARCHITECTURE.md      # This comprehensive architecture & experimental report
 ├── README.md                               # Quickstart & repository documentation
 └── requirements.txt                        # Full dependency locklist
 ```
 
-### 7.2 Starting the Application
+### 7.2 Starting the Application (Local Python or Docker Compose)
 ```powershell
 cd C:\Users\Shubham\OneDrive\Desktop\MajorProject
 
-# Recommended viva / demo launch:
+# Option A: Local Python (recommended for quick local viva / demos)
 .\myenv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
-# Development mode (scoped watch directories avoid scanning myenv/ or data/):
-.\myenv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000 --reload --reload-dir backend --reload-dir frontend
+# Option B: Decoupled 2-Container Docker Stack (Nginx Gateway + FastAPI ML Service)
+docker compose up --build
 ```
-Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** (or **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)** for interactive API docs).
+Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** (local) or **[http://localhost:8080](http://localhost:8080)** (Docker Nginx gateway).
+
+> **Containerization Design Note:** Keeping FAISS (`scibert.index`) and GraphSAGE embeddings co-located inside `scholargraph-api` preserves sub-15ms shared-memory lookup and avoids duplicating PyTorch runtimes, while `scholargraph-web` (`nginx:alpine`) decouples static UI serving and reverse-proxies `/api/*` requests alongside a persistent named Docker volume (`scholargraph_discussions`) for SQLite comments.
 
 ### 7.3 Future Work
 - **Contrastive Citation Encoders (SPECTER2)**: Upgrading base SciBERT embeddings to citation-contrastive SPECTER2 vectors.

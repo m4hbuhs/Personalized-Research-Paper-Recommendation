@@ -9,14 +9,15 @@ from datetime import datetime, timezone
 from typing import List, Dict, Any
 
 
-DB_PATH = os.path.join("data", "processed", "discussions.db")
+def get_default_db_path() -> str:
+    return os.getenv("DISCUSSIONS_DB_PATH") or os.path.join("data", "processed", "discussions.db")
 
 
 class DiscussionStore:
     """Manages persistent peer discussions and upvotes per paper."""
 
-    def __init__(self, db_path: str = DB_PATH):
-        self.db_path = db_path
+    def __init__(self, db_path: str = None):
+        self.db_path = db_path or get_default_db_path()
         parent = os.path.dirname(self.db_path)
         if parent:
             os.makedirs(parent, exist_ok=True)

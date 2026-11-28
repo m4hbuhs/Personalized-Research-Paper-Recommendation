@@ -96,6 +96,13 @@ MajorProject/
 │   ├── test_paired_eval.py                   # Paired link evaluation tests
 │   └── diagnose_sim.py                       # Cosine similarity diagnostics
 ├── docs/figures/                             # High-DPI PNG charts for reports & presentations
+├── docker/                                   # Nginx reverse proxy & web gateway container config
+│   ├── Dockerfile.web                        # Nginx frontend container image
+│   └── nginx.conf                            # Reverse proxy (/api -> FastAPI) & gzip config
+├── Dockerfile                                # Backend FastAPI + SciBERT + GraphSAGE container
+├── docker-compose.yml                        # Decoupled 2-container stack (web + api + volume)
+├── .dockerignore                             # Excludes offline raw/training files (~900 MB saved)
+├── .env.example                              # Template for Gemini & LangSmith API keys
 ├── PROJECT_REPORT_AND_ARCHITECTURE.md        # Detailed academic architecture & experimental report
 ├── requirements.txt                          # Python package dependencies
 └── run_demo.py                               # CLI evaluation walkthrough script
@@ -137,6 +144,30 @@ LANGSMITH_AGENT_ENVIRONMENT=local
 ```
 
 Open **[http://127.0.0.1:8000](http://127.0.0.1:8000)** (or **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)** for Swagger UI).
+
+---
+
+## Docker Deployment (Decoupled 2-Container Architecture)
+
+ScholarGraph supports containerized deployment via Docker Compose, separating the presentation tier from the ML inference engine while persisting peer discussions in a dedicated Docker volume:
+
+- **`web` (`scholargraph-web` — `nginx:alpine`)**: Serves `frontend/index.html` with gzip compression and reverse-proxies `/api/*` and `/docs` to the backend service on port **`8080`**.
+- **`api` (`scholargraph-api` — `python:3.11-slim`)**: Runs FastAPI, SciBERT (pre-cached inside image), FAISS, GraphSAGE embeddings, LangGraph, and SQLite persistence (`scholargraph_discussions` volume at `/app/db/discussions.db`).
+
+```powershell
+# Make sure Docker Desktop is running, then build & start both containers:
+docker compose up --build
+
+# Or run detached in the background:
+docker compose up -d --build
+```
+
+Once the health check passes (~30s on initial load), open **[http://localhost:8080](http://localhost:8080)** (API Docs at **[http://localhost:8080/docs](http://localhost:8080/docs)**).
+
+To stop the containers cleanly (preserving saved comments):
+```powershell
+docker compose down
+```
 
 ---
 

@@ -1,0 +1,36 @@
+# ==============================================================================
+# ScholarGraph Backend ML & LangGraph Agent Service
+# Optimized CPU build (~377 MB runtime corpus + pre-cached SciBERT encoder)
+# ==============================================================================
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    HF_HOME=/app/.cache/huggingface \
+    DISCUSSIONS_DB_PATH=/app/db/discussions.db
+
+WORKDIR /app
+
+# Install CPU-only PyTorch wheel first (avoids ~2.5 GB unused Linux CUDA binaries)
+RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch>=2.2.0"
+
+# Install application dependencies
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Pre-cache SciBERT model & tokenizer so startup works fast and offline during demos
+RUN python -c "from transformers import AutoTokenizer, AutoModel; \
+    AutoTokenizer.from_pretrained('allenai/scibert_scivocab_uncased'); \
+    AutoModel.from_pretrained('allenai/scibert_scivocab_uncased')"
+
+# Copy runtime application code and pre-processed runtime index/graph artifacts
+COPY backend/ ./backend/
+COPY data/ ./data/
+
+# Persistent directory for SQLite discussions database
+RUN mkdir -p /app/db
+
+EXPOSE 8000
+
+CMD ["uvicorn", "backend.app:app", "--host", "0.0.0.0", "--port", "8000"]
