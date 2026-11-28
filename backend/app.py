@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from backend.hybrid_recommender import HybridRecommender
 from backend.agentic_workflow import LangGraphRecommenderAgent
+from backend.discussions_db import DiscussionStore
 
 app = FastAPI(
     title="Personalized Research Paper Recommendation System",
@@ -30,6 +31,7 @@ app.add_middleware(
 # Global Recommender Instances (singletons)
 recommender: Optional[HybridRecommender] = None
 agent_recommender: Optional[LangGraphRecommenderAgent] = None
+discussion_store: Optional[DiscussionStore] = None
 
 EVAL_METRICS_PATH = "backend/models/evaluation_comparison.json"
 GRAPHSAGE_METRICS_PATH = "backend/models/graphsage_metrics.json"
@@ -41,11 +43,14 @@ edges_df = None
 
 @app.on_event("startup")
 def startup_event():
-    global recommender, agent_recommender, edges_df
+    global recommender, agent_recommender, discussion_store, edges_df
     print("FastAPI server starting up...")
     recommender = HybridRecommender()
     agent_recommender = LangGraphRecommenderAgent(recommender)
     print("LangGraph Agentic Orchestrator initialized successfully!")
+    discussion_store = DiscussionStore()
+    discussion_store.seed_starter_discussions(recommender.titles_lookup)
+    print("SQLite Discussion Store initialized!")
     if os.path.exists(EDGES_FILE):
         edges_df = pd.read_csv(EDGES_FILE)
         print(f"Loaded edge list for subgraph queries ({len(edges_df):,} edges).")
@@ -66,6 +71,34 @@ class ReadingListRequest(BaseModel):
     top_k: int = 10
     alpha: float = 0.60
     candidate_pool_size: int = 60
+
+
+class CommentCreateRequest(BaseModel):
+    author_name: str = "Student Researcher"
+    author_role: str = "CS Undergraduate"
+    content: str
+
+
+class DiscussionCountsRequest(BaseModel):
+    paper_ids: List[str]
+
+
+class AskPaperAIRequest(BaseModel):
+    paper_id: Optional[str] = None
+    title: Optional[str] = None
+    abstract: Optional[str] = None
+    year: Optional[int] = None
+    venue: Optional[str] = None
+    authors: Optional[List[str]] = None
+    question: str
+    history: Optional[List[dict]] = None
+
+
+class ComparePapersAIRequest(BaseModel):
+    paper_a_id: Optional[str] = None
+    paper_b_id: Optional[str] = None
+    paper_a: Optional[dict] = None
+    paper_b: Optional[dict] = None
 
 
 @app.get("/api/health")
@@ -285,6 +318,100 @@ def get_citation_subgraph(paper_id: str, max_neighbors: int = 15):
         })
         
     return {"nodes": nodes, "links": links, "center_id": paper_id}
+
+
+# ==========================================
+# COLLABORATIVE DISCUSSIONS & AI MENTOR APIS
+# ==========================================
+
+def _hydrate_paper_meta(paper_id: Optional[str], fallback_dict: Optional[dict] = None) -> dict:
+    """Resolves full sanitized paper metadata from catalog, falling back to request payload."""
+    if paper_id and recommender and paper_id in recommender.metadata:
+        return recommender._clean_paper_dict(recommender.metadata[paper_id]) or {}
+    return fallback_dict or {}
+
+
+@app.post("/api/discussions/counts")
+def get_discussion_counts(req: DiscussionCountsRequest):
+    """Batch fetch comment counts for a list of paper IDs."""
+    if not discussion_store:
+        return {"counts": {}}
+    return {"counts": discussion_store.get_counts(req.paper_ids)}
+
+
+@app.get("/api/paper/{paper_id}/comments")
+def list_paper_comments(paper_id: str):
+    """Returns peer discussion comments for a given paper."""
+    if not discussion_store:
+        raise HTTPException(status_code=503, detail="Discussion store not initialized")
+    return {"paper_id": paper_id, "comments": discussion_store.get_comments(paper_id)}
+
+
+@app.post("/api/paper/{paper_id}/comments")
+def post_paper_comment(paper_id: str, req: CommentCreateRequest):
+    """Posts a new peer question, insight, or study note onto a paper."""
+    if not discussion_store:
+        raise HTTPException(status_code=503, detail="Discussion store not initialized")
+    try:
+        comment = discussion_store.add_comment(
+            paper_id=paper_id,
+            author_name=req.author_name,
+            author_role=req.author_role,
+            content=req.content,
+        )
+        return {"comment": comment}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/comments/{comment_id}/upvote")
+def upvote_paper_comment(comment_id: int):
+    """Increments the helpfulness upvote count for a comment."""
+    if not discussion_store:
+        raise HTTPException(status_code=503, detail="Discussion store not initialized")
+    try:
+        updated = discussion_store.upvote_comment(comment_id)
+        return {"comment": updated}
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Comment not found")
+
+
+@app.post("/api/paper/ask-ai")
+def ask_paper_ai(req: AskPaperAIRequest):
+    """Interactive Gemini Q&A grounded in a specific paper's title, authors, and abstract."""
+    if not agent_recommender:
+        raise HTTPException(status_code=503, detail="AI Mentor agent not initialized")
+    question = (req.question or "").strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="Question cannot be empty.")
+
+    meta = _hydrate_paper_meta(
+        req.paper_id,
+        {
+            "title": req.title or "Untitled Paper",
+            "abstract": req.abstract or "",
+            "year": req.year,
+            "venue": req.venue,
+            "authors": req.authors or [],
+        },
+    )
+    answer = agent_recommender.ask_paper_question(meta, question, req.history)
+    return {"answer": answer, "model": agent_recommender.gemini_model_name}
+
+
+@app.post("/api/papers/compare-ai")
+def compare_papers_ai_endpoint(req: ComparePapersAIRequest):
+    """Generates a Gemini-powered side-by-side comparison between two papers."""
+    if not agent_recommender:
+        raise HTTPException(status_code=503, detail="AI Mentor agent not initialized")
+
+    meta_a = _hydrate_paper_meta(req.paper_a_id, req.paper_a)
+    meta_b = _hydrate_paper_meta(req.paper_b_id, req.paper_b)
+    if not meta_a or not meta_b:
+        raise HTTPException(status_code=400, detail="Two valid papers are required for comparison.")
+
+    comparison = agent_recommender.compare_papers_ai(meta_a, meta_b)
+    return {"comparison": comparison, "model": agent_recommender.gemini_model_name}
 
 
 # Mount static files directory for frontend

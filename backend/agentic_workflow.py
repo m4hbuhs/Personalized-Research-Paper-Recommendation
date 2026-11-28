@@ -131,6 +131,71 @@ class LangGraphRecommenderAgent:
 
         return None
 
+    def ask_paper_question(
+        self, paper_meta: Dict[str, Any], question: str, history: Optional[List[Dict[str, str]]] = None
+    ) -> str:
+        """Answers a user's specific question grounded in a paper's metadata and abstract."""
+        title = paper_meta.get("title", "Untitled Paper")
+        year = paper_meta.get("year") or "N/A"
+        venue = paper_meta.get("venue") or "Academic Venue"
+        authors = paper_meta.get("authors") or []
+        author_str = ", ".join(authors[:5]) + (" et al." if len(authors) > 5 else "")
+        abstract = paper_meta.get("abstract") or "No abstract provided in dataset."
+
+        history_block = ""
+        if history:
+            recent = history[-4:]
+            history_block = "\nRecent conversation context:\n" + "\n".join(
+                f"{msg.get('role', 'user').capitalize()}: {msg.get('text', '')}" for msg in recent
+            ) + "\n"
+
+        prompt = (
+            f"You are an approachable AI Academic Mentor helping a 3rd-year CS undergraduate understand research papers.\n"
+            f"Paper Title: '{title}'\n"
+            f"Authors: {author_str or 'Not listed'} | Year: {year} | Venue: {venue}\n"
+            f"Abstract: {abstract}\n"
+            f"{history_block}\n"
+            f"Student/Evaluator Question: {question}\n\n"
+            f"Instructions:\n"
+            f"- Answer clearly in 2-4 concise, informative sentences.\n"
+            f"- Ground your explanation directly in the paper's title/abstract and standard ML knowledge of this work.\n"
+            f"- If specific details aren't in the abstract, state briefly what is covered and clarify clearly."
+        )
+
+        reply = self._call_gemini_advisor(prompt)
+        if reply:
+            return reply
+        return (
+            f"Based on the catalog metadata for '{title}' ({year}), the paper focuses on: "
+            f"{abstract[:280]}{'...' if len(abstract) > 280 else ''} "
+            f"(Live Gemini LLM service is currently unavailable; please verify your API key in .env.)"
+        )
+
+    def compare_papers_ai(self, paper_a: Dict[str, Any], paper_b: Dict[str, Any]) -> str:
+        """Generates a structured comparative summary between two selected papers."""
+        def fmt(p: Dict[str, Any]) -> str:
+            return (
+                f"'{p.get('title', 'Untitled')}' ({p.get('year', 'N/A')}, "
+                f"{p.get('citationCount', 0):,} citations) — Abstract: {(p.get('abstract') or 'N/A')[:450]}"
+            )
+
+        prompt = (
+            f"You are an expert AI Research Advisor comparing two academic papers for a student researcher.\n\n"
+            f"Paper A: {fmt(paper_a)}\n\n"
+            f"Paper B: {fmt(paper_b)}\n\n"
+            f"In 3 concise bullet points or short sentences:\n"
+            f"1. Key Similarity (what problem or domain they share).\n"
+            f"2. Core Difference (how their approaches/contributions differ).\n"
+            f"3. Reading Order Recommendation (which one to read first and why)."
+        )
+        reply = self._call_gemini_advisor(prompt)
+        if reply:
+            return reply
+        return (
+            f"Comparison summary: '{paper_a.get('title')}' ({paper_a.get('year', 'N/A')}) vs "
+            f"'{paper_b.get('title')}' ({paper_b.get('year', 'N/A')}). Check the side-by-side metrics and abstracts above."
+        )
+
     def _build_graph(self) -> Any:
         builder = StateGraph(AgentRecommendationState)
 

@@ -1,5 +1,6 @@
 import os
 import re
+import ast
 import json
 import time
 import faiss
@@ -20,6 +21,24 @@ EDGES_FILE = "data/processed/graph/edges_index.csv"
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
+def parse_authors_list(raw_authors) -> list:
+    """Safely parses serialized author metadata into a clean list of author names."""
+    if not raw_authors or (isinstance(raw_authors, float) and np.isnan(raw_authors)):
+        return []
+    if isinstance(raw_authors, list):
+        return [str(a.get("name", a)).strip() if isinstance(a, dict) else str(a).strip() for a in raw_authors if a]
+    s = str(raw_authors).strip()
+    if not s or s.lower() == "nan":
+        return []
+    try:
+        parsed = ast.literal_eval(s)
+        if isinstance(parsed, list):
+            return [str(a.get("name", "")).strip() for a in parsed if isinstance(a, dict) and a.get("name")]
+    except Exception:
+        pass
+    return re.findall(r"'name':\s*'([^']+)'", s)
+
+
 class HybridRecommender:
     def __init__(self):
         print("Initializing Hybrid Recommender System...")
@@ -37,13 +56,16 @@ class HybridRecommender:
         print("Loading paper metadata catalog...")
         papers_df = pd.read_csv(
             PAPERS_METADATA_FILE,
-            usecols=["paperId", "title", "abstract", "year", "citationCount"]
+            usecols=["paperId", "title", "abstract", "authors", "year", "venue", "citationCount"]
         ).drop_duplicates(subset=["paperId"])
         
         papers_df["paperId"] = papers_df["paperId"].astype(str)
         papers_df["title"] = papers_df["title"].fillna("Untitled").astype(str)
         papers_df["abstract"] = papers_df["abstract"].fillna("").astype(str)
         papers_df.loc[papers_df["abstract"].str.strip().str.lower() == "nan", "abstract"] = ""
+        papers_df["authors"] = papers_df["authors"].fillna("").astype(str)
+        papers_df["venue"] = papers_df["venue"].fillna("").astype(str)
+        papers_df.loc[papers_df["venue"].str.strip().str.lower() == "nan", "venue"] = ""
         papers_df["year"] = papers_df["year"].apply(
             lambda y: int(y) if (pd.notna(y) and str(y).replace(".0", "").isdigit()) else None
         )
@@ -75,13 +97,16 @@ class HybridRecommender:
         print(f"Hybrid Recommender initialized successfully in {time.time() - t0:.2f}s!")
 
     def _clean_paper_dict(self, d: dict) -> dict:
-        """Sanitizes dict to guarantee strict standard JSON serialization (no NaN / Inf / numpy types)."""
+        """Sanitizes dict to guarantee strict standard JSON serialization and enriches authors/venue."""
         if not d:
             return None
         clean = {}
         for k, v in d.items():
             if k == "graph_emb":
                 continue  # skip large numpy embeddings from API responses
+            if k == "authors":
+                clean[k] = parse_authors_list(v)
+                continue
             if isinstance(v, (np.floating, float)):
                 if np.isnan(v) or np.isinf(v):
                     clean[k] = None
@@ -95,10 +120,20 @@ class HybridRecommender:
                 clean[k] = None
             else:
                 s = str(v)
-                if k == "abstract" and s.strip().lower() == "nan":
+                if k in ("abstract", "venue") and s.strip().lower() == "nan":
                     clean[k] = ""
                 else:
                     clean[k] = s
+
+        # Hydrate authors & venue from catalog if dict came from intermediate ranking
+        pid = clean.get("paperId")
+        if pid and pid in self.metadata:
+            meta = self.metadata[pid]
+            if not clean.get("authors"):
+                clean["authors"] = parse_authors_list(meta.get("authors"))
+            if not clean.get("venue"):
+                v_str = str(meta.get("venue") or "").strip()
+                clean["venue"] = "" if v_str.lower() == "nan" else v_str
         return clean
 
     def _mean_pooling(self, last_hidden_state, attention_mask):
