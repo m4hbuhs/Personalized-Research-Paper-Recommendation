@@ -24,9 +24,10 @@ RUN python -c "from transformers import AutoTokenizer, AutoModel; \
     AutoTokenizer.from_pretrained('allenai/scibert_scivocab_uncased'); \
     AutoModel.from_pretrained('allenai/scibert_scivocab_uncased')"
 
-# Copy runtime application code and pre-processed runtime index/graph artifacts
+# Copy runtime application code, architecture diagrams, and pre-processed runtime index/graph artifacts
 COPY backend/ ./backend/
 COPY data/ ./data/
+COPY college_submission/images/ ./college_submission/images/
 
 # Persistent directory for SQLite discussions database
 RUN mkdir -p /app/db

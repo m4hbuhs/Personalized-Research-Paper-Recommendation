@@ -2,6 +2,13 @@
 .gitignore
 .env
 .env.example
+.neon
+neon.ts
+package.json
+package-lock.json
+node_modules/
+college_submission/*
+!college_submission/images/
 myenv/
 __pycache__/
 *.pyc
@@ -33,9 +40,8 @@ data/processed/graph/fallback_embeddings.npy
 data/processed/graph/fallback_paper_ids.json
 data/processed/graph/feature_mapping.csv
 data/processed/graph/final_feature_mapping.csv
-data/processed/graph/*.json
-data/processed/faiss/metadata.json
+data/processed/graph/feature_statistics.json
 
-# Keep evaluation JSONs, skip offline PyTorch training splits/checkpoints
+# Keep evaluation & corpus summary JSONs, skip offline PyTorch training splits/checkpoints
 backend/models/edge_splits.pt
 backend/models/graphsage_model.pt

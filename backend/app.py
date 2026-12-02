@@ -1,32 +1,33 @@
 import os
 import re
 import json
+from contextlib import asynccontextmanager
 import numpy as np
 import pandas as pd
 from typing import Optional, List
-from fastapi import FastAPI, HTTPException, Query
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+load_dotenv()
+
+from backend.auth import (
+    SESSION_COOKIE_NAME,
+    SESSION_TTL_SECONDS,
+    create_session_token,
+    fetch_clerk_user_profile,
+    get_clerk_frontend_api,
+    get_clerk_publishable_key,
+    get_clerk_secret_key,
+    verify_clerk_session_token,
+    verify_session_token,
+)
 from backend.hybrid_recommender import HybridRecommender
 from backend.agentic_workflow import LangGraphRecommenderAgent
 from backend.discussions_db import DiscussionStore
-
-app = FastAPI(
-    title="Personalized Research Paper Recommendation System",
-    description="Dual-Signal Academic Paper Recommendation Engine fusing SciBERT Semantic Similarity and GraphSAGE Citation Topology with LangGraph Agentic Orchestration.",
-    version="2.0.0"
-)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
 
 # Global Recommender Instances (singletons)
 recommender: Optional[HybridRecommender] = None
@@ -35,14 +36,19 @@ discussion_store: Optional[DiscussionStore] = None
 
 EVAL_METRICS_PATH = "backend/models/evaluation_comparison.json"
 GRAPHSAGE_METRICS_PATH = "backend/models/graphsage_metrics.json"
+ALPHA_SWEEP_PATH = "backend/models/alpha_sweep_and_case_study.json"
+GRAPH_STATS_PATH = "data/processed/graph/graph_statistics.json"
+FEATURE_STATS_PATH = "data/processed/graph/final_feature_statistics.json"
+FAISS_STATS_PATH = "data/processed/faiss/metadata.json"
 EDGES_FILE = "data/processed/graph/edges_index.csv"
 
-# Pre-load edge list for fast subgraph queries
+# Pre-load edge list for fast subgraph queries and cached corpus statistics
 edges_df = None
+_corpus_stats_cache = None
 
 
-@app.on_event("startup")
-def startup_event():
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
     global recommender, agent_recommender, discussion_store, edges_df
     print("FastAPI server starting up...")
     recommender = HybridRecommender()
@@ -50,10 +56,31 @@ def startup_event():
     print("LangGraph Agentic Orchestrator initialized successfully!")
     discussion_store = DiscussionStore()
     discussion_store.seed_starter_discussions(recommender.titles_lookup)
-    print("SQLite Discussion Store initialized!")
+    print(f"Discussion Store initialized ({discussion_store.backend_name})!")
     if os.path.exists(EDGES_FILE):
         edges_df = pd.read_csv(EDGES_FILE)
         print(f"Loaded edge list for subgraph queries ({len(edges_df):,} edges).")
+    try:
+        yield
+    finally:
+        if discussion_store:
+            discussion_store.close()
+
+
+app = FastAPI(
+    title="Personalized Research Paper Recommendation System",
+    description="Dual-Signal Academic Paper Recommendation Engine fusing SciBERT Semantic Similarity and GraphSAGE Citation Topology with LangGraph Agentic Orchestration.",
+    version="2.0.0",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class RecommendRequest(BaseModel):
@@ -101,14 +128,86 @@ class ComparePapersAIRequest(BaseModel):
     paper_b: Optional[dict] = None
 
 
+class RegisterRequest(BaseModel):
+    full_name: str
+    email: str
+    password: str
+    role: str = "CS Undergraduate"
+    guest_library: Optional[List[dict]] = None
+
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+    guest_library: Optional[List[dict]] = None
+
+
+class ClerkAuthRequest(BaseModel):
+    token: str
+    guest_library: Optional[List[dict]] = None
+
+
+class LibraryItemRequest(BaseModel):
+    paperId: Optional[str] = None
+    title: str = "Untitled"
+    year: Optional[int] = None
+    citationCount: int = 0
+    authors: Optional[List[str]] = None
+    venue: str = ""
+    abstract: str = ""
+    status: str = "to_read"
+    note: str = ""
+
+
+def _get_current_user(request: Request) -> Optional[dict]:
+    if not discussion_store:
+        return None
+    token = request.cookies.get(SESSION_COOKIE_NAME)
+    claims = verify_session_token(token)
+    if not claims or not claims.get("uid"):
+        return None
+    return discussion_store.get_user_by_id(int(claims["uid"]))
+
+
+def _require_user(request: Request) -> dict:
+    user = _get_current_user(request)
+    if not user:
+        raise HTTPException(status_code=401, detail="Authentication required.")
+    return user
+
+
+def _set_session_cookie(response: Response, user: dict) -> None:
+    token = create_session_token(user["id"], user["email"])
+    response.set_cookie(
+        key=SESSION_COOKIE_NAME,
+        value=token,
+        max_age=SESSION_TTL_SECONDS,
+        httponly=True,
+        samesite="lax",
+        path="/",
+    )
+
+
 @app.get("/api/health")
 def health_check():
     return {
         "status": "healthy",
         "faiss_total_vectors": recommender.faiss_index.ntotal if recommender else 0,
         "graph_nodes": recommender.graph_embeddings.shape[0] if recommender else 0,
-        "metadata_count": len(recommender.metadata) if recommender else 0
+        "metadata_count": len(recommender.metadata) if recommender else 0,
+        "database_backend": discussion_store.backend_name if discussion_store else "uninitialized",
     }
+
+
+@app.get("/api/db/health")
+def database_health_check():
+    """Executes a live SELECT check against Neon Postgres (or fallback SQLite)."""
+    if not discussion_store:
+        raise HTTPException(status_code=503, detail="Discussion store not initialized")
+    try:
+        return discussion_store.ping()
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=f"Database check failed: {e}")
 
 
 @app.get("/api/search")
@@ -257,67 +356,313 @@ def get_paper_details(paper_id: str):
     return clean_meta
 
 
+def _read_json_safe(path: str) -> dict:
+    if os.path.exists(path):
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def _compute_corpus_stats() -> dict:
+    global _corpus_stats_cache
+    if _corpus_stats_cache is not None:
+        return _corpus_stats_cache
+    if not recommender:
+        raise HTTPException(status_code=503, detail="Recommender not initialized")
+
+    graph_stats = _read_json_safe(GRAPH_STATS_PATH)
+    feature_stats = _read_json_safe(FEATURE_STATS_PATH)
+    faiss_stats = _read_json_safe(FAISS_STATS_PATH)
+
+    degree_counts = {}
+    if edges_df is not None and not edges_df.empty:
+        out_counts = edges_df["source_id"].value_counts().to_dict()
+        in_counts = edges_df["target_id"].value_counts().to_dict()
+        for k, v in out_counts.items():
+            degree_counts[int(k)] = degree_counts.get(int(k), 0) + int(v)
+        for k, v in in_counts.items():
+            degree_counts[int(k)] = degree_counts.get(int(k), 0) + int(v)
+
+    year_counts = {}
+    venue_counts = {}
+    hub_candidates = []
+
+    for pid, meta in recommender.metadata.items():
+        y = meta.get("year")
+        if y is not None and not pd.isna(y):
+            try:
+                yi = int(float(y))
+                if 1980 <= yi <= 2030:
+                    year_counts[yi] = year_counts.get(yi, 0) + 1
+            except (TypeError, ValueError):
+                pass
+
+        venue = str(meta.get("venue") or "").strip()
+        if venue and venue.lower() not in ("nan", "none", "arxiv", ""):
+            venue_counts[venue] = venue_counts.get(venue, 0) + 1
+
+        node_idx = recommender.paper_id_to_node_idx.get(pid)
+        if node_idx is not None:
+            deg = degree_counts.get(int(node_idx), 0)
+            cites = int(meta.get("citationCount") or 0)
+            if deg > 0 or cites >= 500:
+                hub_candidates.append((cites, deg, pid, meta))
+
+    hub_candidates.sort(key=lambda x: (x[1] >= 8, x[0], x[1]), reverse=True)
+    top_hubs = []
+    for cites, deg, pid, meta in hub_candidates[:12]:
+        clean = recommender._clean_paper_dict(meta)
+        top_hubs.append({
+            "paperId": pid,
+            "title": clean.get("title", "Untitled"),
+            "year": clean.get("year"),
+            "venue": clean.get("venue", ""),
+            "citationCount": cites,
+            "graph_degree": deg,
+            "authors": (clean.get("authors") or [])[:3],
+            "abstract": (clean.get("abstract") or "")[:240],
+        })
+
+    year_distribution = [
+        {"year": y, "count": c}
+        for y, c in sorted(year_counts.items())
+    ]
+    top_venues = [
+        {"venue": v, "count": c}
+        for v, c in sorted(venue_counts.items(), key=lambda x: x[1], reverse=True)[:10]
+    ]
+
+    _corpus_stats_cache = {
+        "summary": {
+            "total_papers": len(recommender.metadata),
+            "faiss_vectors": recommender.faiss_index.ntotal,
+            "embedding_dimension": faiss_stats.get("dimension", 768),
+            "embedding_model": faiss_stats.get("embedding_model", "allenai/scibert_scivocab_uncased"),
+            "graph_nodes": graph_stats.get("num_nodes", recommender.graph_embeddings.shape[0]),
+            "directed_edges": graph_stats.get("original_citation_edges", len(edges_df) if edges_df is not None else 0),
+            "message_passing_edges": graph_stats.get("message_passing_edges", (len(edges_df) * 2) if edges_df is not None else 0),
+            "average_degree": round(float(graph_stats.get("average_degree", 0.0)), 2),
+            "median_degree": float(graph_stats.get("median_degree", 1.0)),
+            "maximum_degree": int(graph_stats.get("maximum_degree", 0)),
+            "abstract_features": int(feature_stats.get("abstract_features", 0)),
+            "title_fallback_features": int(feature_stats.get("title_fallback_features", 0)),
+            "coverage_percent": float(feature_stats.get("coverage_percent", 100.0)),
+        },
+        "year_distribution": year_distribution,
+        "top_venues": top_venues,
+        "top_hubs": top_hubs,
+    }
+    return _corpus_stats_cache
+
+
 @app.get("/api/evaluation")
 def get_evaluation_metrics():
-    """Returns held-out test evaluation benchmarks"""
-    eval_data = {}
-    graphsage_data = {}
-    
-    if os.path.exists(EVAL_METRICS_PATH):
-        with open(EVAL_METRICS_PATH, "r") as f:
-            eval_data = json.load(f)
-            
-    if os.path.exists(GRAPHSAGE_METRICS_PATH):
-        with open(GRAPHSAGE_METRICS_PATH, "r") as f:
-            graphsage_data = json.load(f)
-            
+    """Returns held-out test evaluation benchmarks, training curve, and alpha ablation."""
     return {
-        "ranking_benchmark": eval_data,
-        "graphsage_link_prediction": graphsage_data
+        "ranking_benchmark": _read_json_safe(EVAL_METRICS_PATH),
+        "graphsage_link_prediction": _read_json_safe(GRAPHSAGE_METRICS_PATH),
+        "alpha_ablation": _read_json_safe(ALPHA_SWEEP_PATH),
     }
 
 
+@app.get("/api/corpus/stats")
+def get_corpus_stats():
+    """Returns aggregated dataset, FAISS index, and citation graph topology analytics."""
+    return _compute_corpus_stats()
+
+
 @app.get("/api/graph/subgraph/{paper_id}")
-def get_citation_subgraph(paper_id: str, max_neighbors: int = 15):
-    """Returns 1-hop ego network for citation visualization"""
+def get_citation_subgraph(paper_id: str, max_neighbors: int = Query(15, ge=1, le=50)):
+    """Returns 1-hop bidirectional ego network for citation visualization."""
     if not recommender or edges_df is None:
         raise HTTPException(status_code=503, detail="Graph or recommender not available")
-        
+
     if paper_id not in recommender.paper_id_to_node_idx:
         return {"nodes": [], "links": [], "center_id": paper_id}
-        
+
     center_node_idx = recommender.paper_id_to_node_idx[paper_id]
-    
-    # Direct neighbors
-    sub = edges_df[edges_df["source_id"] == center_node_idx].head(max_neighbors)
-    neighbor_node_ids = set(sub["target_id"].tolist())
-    
+    center_meta = recommender._clean_paper_dict(recommender.metadata.get(paper_id, {}))
+
     nodes = [{
         "id": paper_id,
-        "label": recommender.metadata.get(paper_id, {}).get("title", "Seed Paper")[:45] + "...",
+        "label": (center_meta.get("title", "Seed Paper")[:45] + ("..." if len(center_meta.get("title", "")) > 45 else "")),
+        "full_title": center_meta.get("title", "Seed Paper"),
         "group": "seed",
-        "citationCount": recommender.metadata.get(paper_id, {}).get("citationCount", 0)
+        "direction": "seed",
+        "year": center_meta.get("year"),
+        "venue": center_meta.get("venue", ""),
+        "abstract": (center_meta.get("abstract") or "")[:280],
+        "citationCount": center_meta.get("citationCount", 0),
     }]
-    
+
+    neighbor_entries = []
+    seen_node_indices = {center_node_idx}
+
+    out_df = edges_df[edges_df["source_id"] == center_node_idx]
+    for n_idx in out_df["target_id"].tolist():
+        if len(neighbor_entries) >= max_neighbors:
+            break
+        if n_idx not in seen_node_indices:
+            seen_node_indices.add(n_idx)
+            neighbor_entries.append((n_idx, "cites"))
+
+    if len(neighbor_entries) < max_neighbors:
+        in_df = edges_df[edges_df["target_id"] == center_node_idx]
+        for n_idx in in_df["source_id"].tolist():
+            if len(neighbor_entries) >= max_neighbors:
+                break
+            if n_idx not in seen_node_indices:
+                seen_node_indices.add(n_idx)
+                neighbor_entries.append((n_idx, "cited_by"))
+
     links = []
-    
-    for n_idx in neighbor_node_ids:
+    for n_idx, direction in neighbor_entries:
         n_pid = recommender.node_idx_to_paper_id.get(n_idx)
         if not n_pid:
             continue
-        n_meta = recommender.metadata.get(n_pid, {})
+        n_meta = recommender._clean_paper_dict(recommender.metadata.get(n_pid, {}))
+        full_title = n_meta.get("title", "Paper")
         nodes.append({
             "id": n_pid,
-            "label": n_meta.get("title", "Paper")[:40] + "...",
+            "label": full_title[:40] + ("..." if len(full_title) > 40 else ""),
+            "full_title": full_title,
             "group": "citation",
-            "citationCount": n_meta.get("citationCount", 0)
+            "direction": direction,
+            "year": n_meta.get("year"),
+            "venue": n_meta.get("venue", ""),
+            "abstract": (n_meta.get("abstract") or "")[:260],
+            "citationCount": n_meta.get("citationCount", 0),
         })
-        links.append({
-            "source": paper_id,
-            "target": n_pid
-        })
-        
+        if direction == "cites":
+            links.append({"source": paper_id, "target": n_pid, "direction": "cites"})
+        else:
+            links.append({"source": n_pid, "target": paper_id, "direction": "cited_by"})
+
     return {"nodes": nodes, "links": links, "center_id": paper_id}
+
+
+# ==========================================
+# AUTHENTICATION & SYNCED RESEARCH LIBRARY
+# ==========================================
+
+@app.post("/api/auth/register")
+def register_user(req: RegisterRequest, response: Response):
+    if not discussion_store:
+        raise HTTPException(status_code=503, detail="Database store not initialized")
+    try:
+        user = discussion_store.create_user(
+            full_name=req.full_name,
+            email=req.email,
+            password=req.password,
+            role=req.role,
+        )
+    except ValueError as e:
+        msg = str(e)
+        status_code = 409 if "already exists" in msg.lower() else 400
+        raise HTTPException(status_code=status_code, detail=msg)
+    library = discussion_store.sync_guest_library(user["id"], req.guest_library)
+    _set_session_cookie(response, user)
+    return {"user": user, "library": library}
+
+
+@app.post("/api/auth/login")
+def login_user(req: LoginRequest, response: Response):
+    if not discussion_store:
+        raise HTTPException(status_code=503, detail="Database store not initialized")
+    user = discussion_store.authenticate_user(req.email, req.password)
+    if not user:
+        if not discussion_store.get_user_by_email(req.email):
+            raise HTTPException(
+                status_code=404,
+                detail="No account found for this email yet. Switch to Create Account to sign up first.",
+            )
+        raise HTTPException(status_code=401, detail="Incorrect password. Please try again.")
+    library = discussion_store.sync_guest_library(user["id"], req.guest_library)
+    _set_session_cookie(response, user)
+    return {"user": user, "library": library}
+
+
+@app.get("/api/auth/config")
+def get_auth_config():
+    """Returns safe public Clerk configuration for client-side Google/OAuth initialization."""
+    pk = get_clerk_publishable_key()
+    sk = get_clerk_secret_key()
+    fapi = get_clerk_frontend_api(pk) if pk else None
+    return {
+        "clerk_enabled": bool(pk and sk and fapi),
+        "publishable_key": pk or None,
+        "clerk_fapi": fapi,
+    }
+
+
+@app.post("/api/auth/clerk")
+def clerk_session_exchange(req: ClerkAuthRequest, response: Response):
+    """Verifies a Clerk session JWT and links/signs in that user inside Neon Postgres."""
+    if not discussion_store:
+        raise HTTPException(status_code=503, detail="Database store not initialized")
+    try:
+        claims = verify_clerk_session_token(req.token)
+        profile = fetch_clerk_user_profile(claims["sub"])
+    except ValueError as e:
+        raise HTTPException(status_code=401, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Unable to verify Clerk session: {e}")
+
+    user = discussion_store.get_or_create_oauth_user(
+        full_name=profile["full_name"],
+        email=profile["email"],
+        role=profile["auth_provider"],
+    )
+    library = discussion_store.sync_guest_library(user["id"], req.guest_library)
+    _set_session_cookie(response, user)
+    return {"user": user, "library": library, "avatar_url": profile.get("image_url", "")}
+
+
+@app.post("/api/auth/logout")
+def logout_user(response: Response):
+    response.delete_cookie(key=SESSION_COOKIE_NAME, path="/")
+    return {"ok": True}
+
+
+@app.get("/api/auth/me")
+def get_current_session(request: Request):
+    user = _get_current_user(request)
+    if not user:
+        return {"authenticated": False, "user": None, "library": []}
+    library = discussion_store.get_user_library(user["id"]) if discussion_store else []
+    return {"authenticated": True, "user": user, "library": library}
+
+
+@app.get("/api/user/library")
+def list_user_library(request: Request):
+    user = _require_user(request)
+    return {"library": discussion_store.get_user_library(user["id"])}
+
+
+@app.put("/api/user/library/{paper_id}")
+def upsert_user_library_item(paper_id: str, req: LibraryItemRequest, request: Request):
+    user = _require_user(request)
+    payload = req.model_dump()
+    payload["paperId"] = paper_id
+    try:
+        item = discussion_store.upsert_library_item(user["id"], payload)
+        return {"item": item}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.delete("/api/user/library/{paper_id}")
+def delete_user_library_item(paper_id: str, request: Request):
+    user = _require_user(request)
+    removed = discussion_store.delete_library_item(user["id"], paper_id)
+    return {"deleted": removed, "paper_id": paper_id}
+
+
+@app.delete("/api/user/library")
+def clear_user_library_endpoint(request: Request):
+    user = _require_user(request)
+    deleted_count = discussion_store.clear_user_library(user["id"])
+    return {"deleted_count": deleted_count}
 
 
 # ==========================================
@@ -348,15 +693,18 @@ def list_paper_comments(paper_id: str):
 
 
 @app.post("/api/paper/{paper_id}/comments")
-def post_paper_comment(paper_id: str, req: CommentCreateRequest):
+def post_paper_comment(paper_id: str, req: CommentCreateRequest, request: Request):
     """Posts a new peer question, insight, or study note onto a paper."""
     if not discussion_store:
         raise HTTPException(status_code=503, detail="Discussion store not initialized")
+    current_user = _get_current_user(request)
+    author_name = current_user["full_name"] if current_user else req.author_name
+    author_role = current_user["role"] if current_user else req.author_role
     try:
         comment = discussion_store.add_comment(
             paper_id=paper_id,
-            author_name=req.author_name,
-            author_role=req.author_role,
+            author_name=author_name,
+            author_role=author_role,
             content=req.content,
         )
         return {"comment": comment}
@@ -414,12 +762,17 @@ def compare_papers_ai_endpoint(req: ComparePapersAIRequest):
     return {"comparison": comparison, "model": agent_recommender.gemini_model_name}
 
 
-# Mount static files directory for frontend
+# Mount static files directories for frontend and architecture diagrams
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "..", "frontend")
 if os.path.exists(STATIC_DIR):
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+DIAGRAMS_DIR = os.path.join(os.path.dirname(__file__), "..", "college_submission", "images")
+if os.path.exists(DIAGRAMS_DIR):
+    app.mount("/diagrams", StaticFiles(directory=DIAGRAMS_DIR), name="diagrams")
+
 @app.get("/")
+@app.get("/sso-callback")
 def serve_frontend():
     index_file = os.path.join(STATIC_DIR, "index.html")
     if os.path.exists(index_file):

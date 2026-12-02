@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ScholarGraph - 12-Slide Major Project Presentation (IILM University)</title>
+<style>
+  body { font-family: 'Segoe UI', Calibri, Arial, sans-serif; max-width: 960px; margin: 36px auto; padding: 0 24px; color: #111827; line-height: 1.55; }
+  h1, h2, h3, h4 { color: #0f172a; margin-top: 1.4em; }
+  h1 { border-bottom: 2px solid #0284c7; padding-bottom: 8px; }
+  h2 { border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; margin: 14px 0; font-size: 0.94em; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background-color: #f1f5f9; font-weight: 600; }
+  figure { margin: 18px 0; text-align: center; }
+  figure img { max-width: 100%; height: auto; border: 1px solid #e2e8f0; border-radius: 6px; padding: 6px; background: #fff; }
+  figcaption { font-size: 0.88em; color: #475569; margin-top: 6px; font-style: italic; }
+  blockquote { border-left: 4px solid #0284c7; background: #f8fafc; margin: 12px 0; padding: 10px 14px; color: #334155; }
+  code { background: #f1f5f9; padding: 1px 5px; border-radius: 4px; font-family: Consolas, monospace; font-size: 0.9em; }
+  pre { background: #0f172a; color: #f8fafc; padding: 12px; border-radius: 6px; overflow-x: auto; }
+  pre code { background: none; color: inherit; }
+  hr { border: none; border-top: 1px solid #cbd5e1; margin: 24px 0; }
+  @media print { body { margin: 0; max-width: none; } figure { break-inside: avoid; } table { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<h1>IILM University B.Tech Major Project Presentation — 12-Slide Content Deck</h1>
+<blockquote><strong>Strict Template Compliance:</strong><br>* <strong>Total Slides:</strong> <strong>12 Slides</strong> (<code>Slide 1</code> Title + <code>Slides 2–11</code> Content [<code>10 slides max</code>] + <code>Slide 12</code> Thank You)<br>* <strong>Contents Covered:</strong> Abstract, Introduction &amp; Problem Statement, Literature Review, Methodology &amp; Architecture, Implementation, Results &amp; Discussion, Conclusion &amp; Future Work.<br>* <strong>Tip:</strong> Paste each slide&#x27;s bullets cleanly into your PowerPoint template (keep slides visual; use the <strong>Speaker Notes</strong> below each slide during your viva!). Replace <code>[SQUARE BRACKET]</code> items with your college details.</blockquote>
+<hr>
+<h2>SLIDE 1 — Title Slide (Beginning Slide)</h2>
+<ul>
+<li><strong>Header:</strong> School of Computer Science and Engineering — IILM University, Greater Noida</li>
+<li><strong>Program:</strong> B.Tech (CSE) <code>[7th / 8th]</code> Semester</li>
+<li><strong>Presentation Type:</strong> Major Project Presentation (<code>Session 2026-27</code>)</li>
+<li><strong>Project ID:</strong> <code>[Enter Project ID from Allocation Sheet]</code></li>
+<li><strong>Project Title:</strong> <strong>ScholarGraph: Personalized Academic Research Paper Recommendation Using Semantic Embeddings, Citation Networks, and Agentic AI</strong></li>
+<li><strong>Team Members:</strong></li>
+<li><code>[Student 1 Name]</code> (<code>[Roll No]</code>)</li>
+<li><code>[Student 2 Name]</code> (<code>[Roll No]</code>)</li>
+<li><code>[Student 3 Name]</code> (<code>[Roll No]</code>)</li>
+<li><code>[Student 4 Name]</code> (<code>[Roll No]</code>)</li>
+<li><strong>Project Guide:</strong> <code>[Dr./Mr./Ms. Faculty Name]</code>, <code>[Designation]</code></li>
+</ul>
+<blockquote><strong>Speaker Notes (15s):</strong> Introduce the team, project title (<strong>ScholarGraph</strong>), and state in one line: <em>&quot;We built an AI-powered academic discovery and collaborative study platform that fuses SciBERT text semantics, GraphSAGE citation topology, and a 4-stage LangGraph + Gemini agent inside a GPU-enabled Docker stack.&quot;</em></blockquote>
+<hr>
+<h2>SLIDE 2 — Contents</h2>
+<ol>
+<li><strong>Abstract</strong> <em>(Slide 3)</em></li>
+<li><strong>Introduction and Problem Statement</strong> <em>(Slide 4)</em></li>
+<li><strong>Literature Review &amp; Research Gap</strong> <em>(Slide 5)</em></li>
+<li><strong>Methodology &amp; System Architecture</strong> <em>(Slides 6–7)</em></li>
+<li><strong>Implementation (APIs, Collaborative UI &amp; CUDA Docker)</strong> <em>(Slide 8)</em></li>
+<li><strong>Results and Discussion (Benchmarks, Ablation &amp; Case Study)</strong> <em>(Slides 9–10)</em></li>
+<li><strong>Conclusion and Future Work</strong> <em>(Slide 11)</em></li>
+<li><strong>Thank You &amp; Live Demo</strong> <em>(Slide 12)</em></li>
+</ol>
+<blockquote><strong>Speaker Notes (10s):</strong> Briefly walk reviewers through the agenda: problem motivation, dual-signal ML + LangGraph architecture, containerized implementation, and empirical results.</blockquote>
+<hr>
+<h2>SLIDE 3 — Abstract</h2>
+<h3>Dual-Signal Discovery + Agentic AI + Academic Workspace</h3>
+<ul>
+<li><strong>Core Challenge:</strong> Traditional keyword search misses cross-terminology concepts, while citation-only sorting overlooks emerging work and lacks study tools.</li>
+<li><strong>Proposed Solution (<code>ScholarGraph</code>):</strong></li>
+<li><strong>Semantic Signal:</strong> <code>56,433</code> abstracts encoded via <strong>SciBERT</strong> (<code>768-d</code>) + indexed in <strong>FAISS</strong> (<code>IndexFlatIP</code>).</li>
+<li><strong>Graph Signal:</strong> <strong>2-Layer Residual GraphSAGE</strong> (<code>128-d</code>) over <strong>92,081 nodes</strong> &amp; <strong>103,482 unique citation pairs</strong>.</li>
+<li><strong>Agentic Synthesis:</strong> 4-node <strong>LangGraph</strong> workflow + <strong>Google Gemini 3.5 Flash-Lite</strong> + <strong>LangSmith</strong> tracing.</li>
+<li><strong>Research Workspace:</strong> Interactive D3 citation graph, peer discussions, Ask-AI drawer, library status tracker, 1-click citations &amp; paper comparison.</li>
+</ul>
+<table><thead><tr><th>Key Metric</th><th>Verified Result</th></tr></thead><tbody><tr><td>Corpus / Citation Graph</td><td><strong>94,471 Papers</strong> \</td></tr><tr><td>Hybrid MRR Lift ($\alpha = 0.60$)</td><td><strong><code>0.4672</code> (<code>+100.2%</code></strong> vs. SciBERT <code>0.2334</code>)</td></tr><tr><td>Top-20 Retrieval Recall (<code>Hits@20</code>)</td><td><strong><code>71.00%</code></strong> (vs. <code>44.80%</code> text-only)</td></tr><tr><td>Zero-Leakage Link Prediction (<code>ROC-AUC</code>)</td><td><strong><code>73.79%</code></strong> (<code>Test AP: 67.63%</code>)</td></tr></tbody></table>
+<blockquote><strong>Speaker Notes (45s):</strong> Highlight the punchline numbers on the slide: fusing SciBERT with GraphSAGE doubles Mean Reciprocal Rank over text search alone (<code>0.2334</code> → <code>0.4672</code>) while delivering <code>73.79%</code> zero-leakage link prediction AUC.</blockquote>
+<hr>
+<h2>SLIDE 4 — Introduction and Problem Statement</h2>
+<h3>Why Academic Discovery Needs Dual Signals</h3>
+<ul>
+<li><strong>Exponential Paper Growth:</strong> Students and researchers struggle to separate foundational works from surface-level keyword hits.</li>
+</ul>
+<h4>Five Core Limitations of Existing Tools</h4>
+<ol>
+<li><strong>Vocabulary Mismatch:</strong> BM25/TF-IDF misses semantically equivalent papers using different terminology.</li>
+<li><strong>Topological Blindness:</strong> Pure text models ignore citation lineage and co-citation communities.</li>
+<li><strong>Popularity Echo Chambers:</strong> Raw citation sorting over-ranks legacy papers (<code>&gt;100k</code> cites) over recent innovations.</li>
+<li><strong>Rigid Static Ranking:</strong> Users cannot balance conceptual exploration against tight citation clusters.</li>
+<li><strong>Fragmented Workflow:</strong> No unified explainability, grounded paper Q&amp;A, peer notes, or instant BibTeX/APA/IEEE formatting.</li>
+</ol>
+<h4>Project Objectives</h4>
+<ul>
+<li>Curate a clean multi-decade CS corpus &amp; citation graph with <code>100%</code> node feature coverage.</li>
+<li>Fuse <strong>SciBERT + FAISS</strong> semantics with leakage-safe <strong>Residual GraphSAGE</strong> via a live tunable $\alpha$-slider.</li>
+<li>Orchestrate recommendations &amp; explanations using <strong>LangGraph + Gemini</strong> inside a GPU-ready <strong>2-container Docker</strong> app.</li>
+</ul>
+<blockquote><strong>Speaker Notes (45s):</strong> Emphasize that neither pure text nor pure citations works alone—our platform exposes an interactive $\alpha$-slider so the user controls that trade-off live.</blockquote>
+<hr>
+<h2>SLIDE 5 — Literature Review &amp; Research Gap</h2>
+<h3>Evolution of Scientific Retrieval &amp; Graph Learning</h3>
+<table><thead><tr><th>Method / System</th><th>Mechanism</th><th>Strength</th><th>Gap Addressed by ScholarGraph</th></tr></thead><tbody><tr><td><strong>BM25 / TF-IDF</strong></td><td>Exact lexical term matching</td><td>Fast &amp; simple indexing</td><td>Fails on synonyms; zero graph context</td></tr><tr><td><strong>SciBERT [3] + FAISS [11]</strong></td><td>Scientific Transformer + <code>IndexFlatIP</code></td><td>Captures scientific semantics</td><td>Ignores citation lineage (<code>MRR = 0.2334</code>)</td></tr><tr><td><strong>SPECTER [4]</strong></td><td>SciBERT trained on citation triplets</td><td>Strong document vectors</td><td>Fixed fusion weights; no user $\alpha$ control</td></tr><tr><td><strong>GCN [5] / GIN [7]</strong></td><td>Spectral / WL-bounded GNN layers</td><td>Structural message passing</td><td>Transductive GCN struggles with unseen nodes</td></tr><tr><td><strong>GraphSAGE [6] / PinSage [9]</strong></td><td>Inductive neighborhood sampling + margin loss</td><td>Scales cleanly to unseen nodes</td><td>Lacks natural-language synthesis &amp; study UI</td></tr><tr><td><strong>ScholarGraph (Ours)</strong></td><td><strong>SciBERT + Residual GraphSAGE + LangGraph/Gemini</strong></td><td><strong>Tunable $\alpha$ fusion, explainable, interactive</strong></td><td><strong>Unifies dual ML + Agentic Q&amp;A + Citations + Compare</strong></td></tr></tbody></table>
+<h4>Research Gaps Bridged</h4>
+<ul>
+<li><strong>Tunable Real-Time Trade-Off</strong> ($\alpha \in [0, 1]$) + <strong>Out-of-Graph Resilience</strong> (<code>graph_score = sem_score</code> fallback).</li>
+<li><strong>Strict Zero-Leakage Validation</strong> separated cleanly from production full-graph inference.</li>
+</ul>
+<blockquote><strong>Speaker Notes (45s):</strong> Contrast SPECTER (fixed weights) and standard transductive GCN against our inductive Residual GraphSAGE + live tunable $\alpha$ fusion + workspace tools.</blockquote>
+<hr>
+<h2>SLIDE 6 — Methodology &amp; Architecture (1/2): Corpus &amp; System Design</h2>
+<h3>End-to-End 6-Layer Pipeline</h3>
+<ol>
+<li><strong>Data Curation (<code>pipeline/</code>):</strong> <code>94,471</code> papers (<code>1829–2026</code>, Semantic Scholar) → <code>papers_clean.csv</code> &amp; <code>206,964</code> bidirectional edges.</li>
+<li><strong>Feature Coverage (<code>100%</code>):</strong> <code>54,045</code> abstract SciBERT vectors + <code>38,036</code> title fallback SciBERT vectors = <strong><code>92,081 x 768-d</code></strong> (<code>0</code> missing).</li>
+<li><strong>FAISS Index:</strong> <code>56,433</code> normalized 768-d vectors indexed via <code>faiss.IndexFlatIP</code>.</li>
+<li><strong>Inductive GNN:</strong> Strict <code>85% / 5% / 10%</code> split (<code>87,960 / 5,174 / 10,348</code>) training Residual GraphSAGE (<code>128-d</code>).</li>
+<li><strong>LangGraph Orchestrator:</strong> <code>IntentAnalyzer</code> → <code>SemanticRetriever</code> → <code>GraphSAGEFusion</code> → <code>ExplainabilityAgent</code> (+ Gemini &amp; LangSmith).</li>
+<li><strong>Workspace UI &amp; SQLite:</strong> All-in-one SPA + <code>paper_comments</code> persistence.</li>
+</ol>
+<figure><img src="images/05_dataset_corpus_analytics.png" alt="Corpus &amp; Citation Graph Analytics"><figcaption>Corpus &amp; Citation Graph Analytics</figcaption></figure>
+<p><em>(Insert chart: <code>docs/figures/05_dataset_corpus_analytics.png</code> — shows 2000–2025 growth peaking at 8,833 papers in 2020, citation skew median 77, and 85/5/10 split.)</em></p>
+<blockquote><strong>Speaker Notes (50s):</strong> Walk through the left-to-right data flow and point out how we prevented cold-start failures on missing abstracts via title fallback (<code>100%</code> node coverage).</blockquote>
+<hr>
+<h2>SLIDE 7 — Methodology &amp; Architecture (2/2): Dual-Signal Math &amp; LangGraph</h2>
+<h3>Neural Representations &amp; Fusion Equations</h3>
+<ul>
+<li><strong>SciBERT Mean Pooling (<code>768-d</code>):</strong> L2-normalized token average (<code>MAX_LENGTH = 256</code>) searched via exact inner product <code>IndexFlatIP</code>.</li>
+<li><strong>2-Layer Residual GraphSAGE (<code>768 → 256 → 128</code>):</strong></li>
+<li>Layer 1: <code>SAGEConv(mean)</code> → <code>LayerNorm(256)</code> → <code>ReLU</code> → <code>Dropout(0.2)</code></li>
+<li>Layer 2 + Residual Skip: $\mathbf{z}_v = \text{L2Norm}\big(\mathbf{W}_{\text{proj}}\mathbf{x}_v + \text{SAGEConv}_{256 \to 128}(\mathbf{h}_v^{(1)})\big)$</li>
+<li>Loss: <code>MarginRankingLoss(margin = 0.15)</code>, <code>AdamW(lr = 0.003, weight_decay = 1e-4)</code>, <code>12 epochs</code>.</li>
+<li><strong>Dynamic Dual-Signal Score:</strong></li>
+</ul>
+<p>$$S_{\text{hybrid}}(q, c) = \alpha \cdot S_{\text{semantic}}(q, c) + (1 - \alpha) \cdot S_{\text{graph}}(q, c) + \beta \cdot P_{\text{citation}}(c)$$</p>
+<p><em>(Default $\alpha = 0.60$, $\beta = 0.05$; Reading-List mode averages centroids across saved papers.)</em></p>
+<h3>4-Stage LangGraph Workflow</h3>
+<figure><img src="images/Slide_07_LangGraph_Pipeline.png" alt="Slide 7: 4-Stage LangGraph Workflow"><figcaption>Slide 7: 4-Stage LangGraph Workflow</figcaption></figure>
+<blockquote><strong>Speaker Notes (55s):</strong> Explain the residual skip projection $\mathbf{W}_{\text{proj}}\mathbf{x}_v$ (keeps semantic anchor intact while learning citation structure) and the 4 deterministic LangGraph stages ending with Gemini synthesis.</blockquote>
+<hr>
+<h2>SLIDE 8 — Implementation: Backend, Collaborative Workspace &amp; Docker</h2>
+<h3>Decoupled 2-Container GPU Architecture (<code>docker-compose.yml</code>)</h3>
+<ul>
+<li><strong><code>scholargraph-web</code> (<code>nginx:alpine</code>, Port <code>8080</code>):</strong> Serves compressed SPA (<code>frontend/index.html</code>, <code>111 KB</code>) and reverse-proxies <code>/api/*</code> (<code>120s</code> timeout) &amp; <code>/docs</code> to FastAPI.</li>
+<li><strong><code>scholargraph-api</code> (<code>python:3.11-slim</code> + CUDA <code>2.11.0+cu128</code>):</strong> Co-locates FAISS, GraphSAGE, pre-cached SciBERT (<code>NVIDIA RTX 2050</code> verified), LangGraph, and persistent SQLite volume (<code>scholargraph_discussions:/app/db</code>).</li>
+</ul>
+<h3>Production Features Implemented (<code>11</code> REST Endpoints)</h3>
+<ul>
+<li><strong>Interactive D3 v7 Citation Subgraph:</strong> 1-hop ego network (<code>206,964</code> edges) with drag, zoom &amp; click-to-pivot.</li>
+<li><strong>Collaborative Academic Suite (<code>v2.0</code>):</strong></li>
+<li><strong>Peer Discussions (<code>SQLite</code>):</strong> Per-paper Q&amp;A threads, academic role tags &amp; upvote ranking.</li>
+<li><strong>Ask-AI Mentor Drawer:</strong> Slide-out multi-turn Gemini chat grounded in hydrated abstracts/authors/venues.</li>
+<li><strong>My Research Library (<code>localStorage</code>):</strong> <code>To Read</code> / <code>Reading</code> / <code>Completed</code> tags + inline private notes + centroid recommender.</li>
+<li><strong>1-Click Citations &amp; Side-by-Side Comparison:</strong> Instant <strong>BibTeX</strong> (<code>.bib</code>), <strong>APA (7th)</strong>, <strong>IEEE</strong> + 2-paper AI comparison.</li>
+</ul>
+<blockquote><em>(Optional: paste a small screenshot crop from <code>http://localhost:8080</code> on the right side of this slide.)</em></blockquote>
+<blockquote><strong>Speaker Notes (50s):</strong> Explain <em>why</em> we chose a <strong>2-container architecture</strong> instead of splitting FAISS/PyTorch into extra microservices: keeps sub-15ms zero-copy tensor lookups while cleanly decoupling Nginx web serving and persisting SQLite comments in a Docker volume.</blockquote>
+<hr>
+<h2>SLIDE 9 — Results and Discussion (1/2): Zero-Leakage Training &amp; Separation</h2>
+<h3>Leakage-Safe Link Prediction Evaluation</h3>
+<ul>
+<li>Strictly withheld <code>10%</code> test pairs (<code>10,348</code>) and <code>5%</code> validation pairs (<code>5,174</code>) from GraphSAGE message passing (<code>train_edge_index</code> only).</li>
+<li><strong>Loss Convergence:</strong> Margin loss decreased from <strong><code>0.1099</code> (Epoch 1)</strong> to <strong><code>0.0061</code> (Epoch 12)</strong>.</li>
+<li><strong>Best Checkpoint (Epoch 11):</strong> Val ROC-AUC <strong><code>73.61%</code></strong>, Val AP <strong><code>68.13%</code></strong>.</li>
+<li><strong>Held-Out Zero-Leakage Test Metrics:</strong></li>
+<li><strong>Test ROC-AUC:</strong> <strong><code>73.79%</code></strong> \| <strong>Test Average Precision:</strong> <strong><code>67.63%</code></strong></li>
+<li><strong>Edge Cosine Gap:</strong> Cited <strong><code>0.5649</code></strong> vs. Non-Cited <strong><code>0.3178</code></strong> (<strong><code>+0.2471</code></strong> clear separation).</li>
+</ul>
+<table><thead><tr><th><img src="images/01_graphsage_training_curves.png" alt="Training Curves" style="max-width:100%;height:auto;"></th><th><img src="images/02_positive_vs_negative_separation.png" alt="Edge Separation" style="max-width:100%;height:auto;"></th></tr></thead><tbody><tr><td><em><code>docs/figures/01_graphsage_training_curves.png</code></em></td><td><em><code>docs/figures/02_positive_vs_negative_separation.png</code></em></td></tr></tbody></table>
+<blockquote><strong>Speaker Notes (50s):</strong> Point to the left chart showing smooth loss drop + ROC-AUC rising from <code>19.5%</code> (raw text inversion) to <code>73.79%</code>, and the right histogram showing positive cited pairs cleanly shifting right of random pairs.</blockquote>
+<hr>
+<h2>SLIDE 10 — Results and Discussion (2/2): Benchmarks, Alpha Sweep &amp; Case Study</h2>
+<h3>1,000-Query Ranking Benchmark (<code>100</code> Candidates/Query)</h3>
+<table><thead><tr><th>Method / Signal</th><th>MRR</th><th>Hits@5</th><th>Hits@10</th><th>Hits@20</th></tr></thead><tbody><tr><td><strong>Semantic-Only (<code>α = 1.00</code>)</strong></td><td><code>0.2334</code></td><td><code>29.40%</code></td><td><code>37.10%</code></td><td><code>44.80%</code></td></tr><tr><td><strong>Hybrid (<code>α = 0.60</code>, Default)</strong></td><td><strong><code>0.4672</code> (<code>+100.2%</code>)</strong></td><td><strong><code>53.30%</code></strong></td><td><strong><code>58.40%</code></strong></td><td><strong><code>71.00%</code></strong></td></tr><tr><td><strong>Graph-Only (<code>α = 0.00</code>)</strong></td><td><code>0.8823</code></td><td><code>95.00%</code></td><td><code>96.90%</code></td><td><code>98.80%</code></td></tr></tbody></table>
+<h3>Visual Ablation &amp; Live Case Study (<em>&quot;How Powerful are Graph Neural Networks?&quot;</em>, ICLR 2019)</h3>
+<ul>
+<li><strong>Top-3 Ranked Matches (<code>α = 0.60</code>):</strong> <strong>#1</strong> <em>DiffPool</em> (<code>0.9958</code>), <strong>#2</strong> <em>GraphSAGE</em> (<code>0.9942</code>), <strong>#3</strong> <em>PinSage / Web-Scale GCN</em> (<code>0.9925</code>).</li>
+</ul>
+<table><thead><tr><th><img src="images/03_ranking_benchmark_comparison.png" alt="Ranking Benchmark" style="max-width:100%;height:auto;"></th><th><img src="images/04_alpha_sensitivity_sweep.png" alt="Alpha Sweep" style="max-width:100%;height:auto;"></th><th><img src="images/06_case_study_signal_breakdown.png" alt="Case Study" style="max-width:100%;height:auto;"></th></tr></thead><tbody><tr><td><em><code>03_ranking_benchmark_comparison.png</code></em></td><td><em><code>04_alpha_sensitivity_sweep.png</code></em></td><td><em><code>06_case_study_signal_breakdown.png</code></em></td></tr></tbody></table>
+<blockquote><strong>Speaker Notes (55s):</strong> Explain the middle $\alpha$-sweep curve: pure graph ($\alpha=0$) hits <code>0.8823</code> MRR on citation prediction but locks into existing clusters, while balanced $\alpha=0.60$ doubles pure text MRR (<code>+100.2%</code>) while surfacing diverse conceptual neighbors like DiffPool, GraphSAGE, and Geom-GCN.</blockquote>
+<hr>
+<h2>SLIDE 11 — Conclusion, Limitations &amp; Future Work</h2>
+<h3>Key Achievements</h3>
+<ul>
+<li>Built a production-ready hybrid recommendation platform across <strong><code>94,471</code> papers</strong> &amp; <strong><code>92,081</code> citation nodes</strong>.</li>
+<li>Achieved <strong><code>+100.2%</code> MRR gain</strong> (<code>0.4672</code>), <strong><code>71.00%</code> Hits@20</strong>, and <strong><code>73.79%</code> zero-leakage ROC-AUC</strong>.</li>
+<li>Integrated <strong>LangGraph + Gemini 3.5 Flash-Lite</strong>, SQLite discussions, Ask-AI Q&amp;A, citations, comparison modal, and verified <strong>CUDA Docker deployment</strong> (<code>RTX 2050</code>).</li>
+</ul>
+<h3>Honest Limitations</h3>
+<ul>
+<li>Static pre-collected catalog; <code>59.74%</code> (<code>56,433</code>) have abstracts while <code>38,036</code> nodes use title fallback features.</li>
+<li>Homogeneous paper–paper graph (<code>83,134</code> degree-1 leaf nodes); client library stored in browser <code>localStorage</code>.</li>
+</ul>
+<h3>Future Scope</h3>
+<ul>
+<li>Upgrade SciBERT → <strong>SPECTER2</strong> contrastive citation embeddings.</li>
+<li>Extend to <strong>Heterogeneous GNNs (<code>HGT</code> / <code>RGCN</code>)</strong> adding <strong>Author</strong> and <strong>Venue</strong> nodes.</li>
+<li>Add live <strong>arXiv / Semantic Scholar PDF ingestion</strong> + multi-user authenticated library sync.</li>
+</ul>
+<blockquote><strong>Speaker Notes (40s):</strong> Summarize contributions clearly and proactively mention heterogeneous graphs (<code>Author</code>/<code>Venue</code> nodes) and live arXiv ingestion—evaluators appreciate honest limitations paired with realistic extensions.</blockquote>
+<hr>
+<h2>SLIDE 12 — Thank You (End Slide)</h2>
+<ul>
+<li><strong>Thank You!</strong></li>
+<li><strong>Questions &amp; Live Demonstration</strong></li>
+<li><strong>Dockerized Stack (<code>Nginx</code> + <code>CUDA FastAPI</code>):</strong> <code>http://localhost:8080</code> (<code>docker compose up -d</code>)</li>
+<li><strong>Swagger API Docs (<code>11</code> Endpoints):</strong> <code>http://localhost:8080/docs</code></li>
+<li><strong>GitHub Repository:</strong> <code>https://github.com/m4hbuhs/Personalized-Research-Paper-Recommendation</code></li>
+<li><strong>Team:</strong> <code>[Student 1]</code>, <code>[Student 2]</code>, <code>[Student 3]</code>, <code>[Student 4]</code> \| <strong>Guide:</strong> <code>[Faculty Name]</code></li>
+</ul>
+<blockquote><strong>Speaker Notes (10s):</strong> Open the floor for questions and offer to demonstrate the live dashboard (<code>alpha</code> slider, Ask AI drawer, citation export, comparison modal, and Docker health logs) at <code>http://localhost:8080</code>.</blockquote>
+</body>
+</html>

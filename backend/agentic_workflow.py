@@ -14,6 +14,8 @@ from langgraph.graph import StateGraph, END
 import numpy as np
 from dotenv import load_dotenv
 
+from backend.hybrid_recommender import compute_hybrid_score
+
 load_dotenv()
 
 
@@ -392,7 +394,7 @@ class LangGraphRecommenderAgent:
 
         ranked = []
         for c in candidates:
-            sem_score = c["semantic_score"]
+            sem_score = max(0.0, min(1.0, float(c["semantic_score"])))
             if c["in_graph"] and seed_graph_emb is not None:
                 n_idx = self.recommender.paper_id_to_node_idx[c["paperId"]]
                 cand_g = self.recommender.graph_embeddings[n_idx]
@@ -405,7 +407,13 @@ class LangGraphRecommenderAgent:
 
             cites = int(c["citationCount"])
             citation_prior = float(np.log1p(cites) / np.log1p(self.recommender.max_citations))
-            hybrid_score = float(alpha * sem_score + (1.0 - alpha) * graph_score + beta * citation_prior)
+            hybrid_score = compute_hybrid_score(
+                sem_score=sem_score,
+                graph_score=graph_score,
+                citation_prior=citation_prior,
+                alpha=alpha,
+                beta=beta,
+            )
 
             ranked.append({
                 "paperId": c["paperId"],

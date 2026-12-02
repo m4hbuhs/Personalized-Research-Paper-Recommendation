@@ -39,6 +39,24 @@ def parse_authors_list(raw_authors) -> list:
     return re.findall(r"'name':\s*'([^']+)'", s)
 
 
+def compute_hybrid_score(
+    sem_score: float,
+    graph_score: float,
+    citation_prior: float,
+    alpha: float,
+    beta: float = 0.05,
+) -> float:
+    """Computes convex hybrid score strictly bounded in [0.0, 1.0]."""
+    alpha_c = max(0.0, min(1.0, float(alpha)))
+    beta_c = max(0.0, min(1.0, float(beta)))
+    sem_c = max(0.0, min(1.0, float(sem_score)))
+    graph_c = max(0.0, min(1.0, float(graph_score)))
+    prior_c = max(0.0, min(1.0, float(citation_prior)))
+    dual_signal = alpha_c * sem_c + (1.0 - alpha_c) * graph_c
+    score = (1.0 - beta_c) * dual_signal + beta_c * prior_c
+    return max(0.0, min(1.0, float(score)))
+
+
 class HybridRecommender:
     def __init__(self):
         print("Initializing Hybrid Recommender System...")
@@ -300,7 +318,7 @@ class HybridRecommender:
         # 4. Compute Graph Similarity & Combined Hybrid Scores
         ranked_results = []
         for c in candidates:
-            sem_score = c["semantic_score"]
+            sem_score = max(0.0, min(1.0, float(c["semantic_score"])))
             # Graph affinity computation
             if c["in_graph"] and seed_graph_emb is not None:
                 # Cosine similarity in [-1, 1], scaled to [0, 1]
@@ -316,11 +334,13 @@ class HybridRecommender:
             cites = int(c["citationCount"])
             citation_prior = float(np.log1p(cites) / np.log1p(self.max_citations))
 
-            # Hybrid Score Fusion
-            hybrid_score = float(
-                alpha * sem_score +
-                (1.0 - alpha) * graph_score +
-                beta * citation_prior
+            # Hybrid Score Fusion (convex combination strictly bounded in [0, 1])
+            hybrid_score = compute_hybrid_score(
+                sem_score=sem_score,
+                graph_score=graph_score,
+                citation_prior=citation_prior,
+                alpha=alpha,
+                beta=beta,
             )
 
             # Generate natural explanation
@@ -474,7 +494,7 @@ class HybridRecommender:
         # 4. Rank Candidates
         ranked_results = []
         for c in candidates:
-            sem_score = c["semantic_score"]
+            sem_score = max(0.0, min(1.0, float(c["semantic_score"])))
             if c["in_graph"] and user_graph_vec is not None:
                 cos_sim = float(np.dot(user_graph_vec, c["graph_emb"]))
                 graph_score = max(0.0, min(1.0, (1.0 + cos_sim) / 2.0))
@@ -485,7 +505,13 @@ class HybridRecommender:
 
             cites = int(c["citationCount"])
             citation_prior = float(np.log1p(cites) / np.log1p(self.max_citations))
-            hybrid_score = float(alpha * sem_score + (1.0 - alpha) * graph_score + beta * citation_prior)
+            hybrid_score = compute_hybrid_score(
+                sem_score=sem_score,
+                graph_score=graph_score,
+                citation_prior=citation_prior,
+                alpha=alpha,
+                beta=beta,
+            )
 
             explanation = (
                 f"Personalized match aligned with your {len(valid_pids)} saved reading-list papers: "

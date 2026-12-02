@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "build": "node -e \"const fs=require('fs'),cp=require('child_process');const py=['myenv/Scripts/python.exe','myenv/bin/python','python3','python'].find(p=>p==='python'||p==='python3'||fs.existsSync(p));cp.execFileSync(py,['-m','py_compile','backend/app.py','backend/auth.py','backend/discussions_db.py','backend/hybrid_recommender.py','backend/agentic_workflow.py'],{stdio:'inherit'});if(!fs.existsSync('frontend/index.html'))process.exit(1);console.log('Build verification passed.');\""
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.14",
+    "@neon/env": "^2.1.17"
+  }
+}

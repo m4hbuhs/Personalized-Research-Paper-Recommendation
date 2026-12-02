@@ -20,3 +20,5 @@ obsidian_vault/
 # Ignore scratch Jupyter Notebooks
 training/
 *.ipynb
+.neon
+node_modules/

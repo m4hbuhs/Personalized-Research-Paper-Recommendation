@@ -205,7 +205,7 @@ MajorProject/
 ├── experiments/                            # Diagnostics & generate_presentation_charts.py
 ├── docs/figures/                           # 6 high-DPI Matplotlib presentation figures
 ├── docker/                                 # Nginx gateway Dockerfile & reverse-proxy config
-├── Dockerfile                              # FastAPI ML inference container (CPU PyTorch + SciBERT cache)
+├── Dockerfile                              # FastAPI ML inference container (CUDA 12.8 PyTorch + SciBERT cache)
 ├── docker-compose.yml                      # Decoupled 2-container orchestration (web + api + volume)
 ├── .dockerignore                           # Trims Docker build context from 1.27 GB to ~377 MB
 ├── .env.example                            # Safe API key template

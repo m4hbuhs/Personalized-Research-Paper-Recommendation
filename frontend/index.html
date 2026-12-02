@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ScholarGraph • AI Academic Paper Recommendation System</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class' };
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://d3js.org/d3.v7.min.js"></script>
@@ -119,52 +122,487 @@
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.3); border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: rgba(14, 165, 233, 0.6); }
+
+    /* ========================================================= */
+    /* FUTURISTIC LIGHT-BLUE LANDING PAGE ELEMENTS               */
+    /* ========================================================= */
+    .hero-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.08) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: radial-gradient(ellipse 80% 65% at 50% 35%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 65% at 50% 35%, #000 35%, transparent 100%);
+    }
+
+    .hero-orb-arc {
+      background:
+        radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(186, 230, 253, 0.55) 26%, rgba(14, 165, 233, 0.22) 52%, rgba(2, 132, 199, 0.04) 74%, transparent 82%);
+      box-shadow:
+        0 -16px 80px rgba(56, 189, 248, 0.35),
+        inset 0 2px 36px rgba(255, 255, 255, 0.85);
+      border: 1.5px solid rgba(125, 211, 252, 0.45);
+    }
+
+    body.dark .hero-orb-arc {
+      background:
+        radial-gradient(circle at 50% 24%, rgba(56, 189, 248, 0.42) 0%, rgba(14, 165, 233, 0.22) 32%, rgba(3, 105, 161, 0.14) 58%, transparent 80%);
+      box-shadow:
+        0 -20px 95px rgba(14, 165, 233, 0.35),
+        inset 0 2px 42px rgba(125, 211, 252, 0.35);
+      border: 1.5px solid rgba(56, 189, 248, 0.38);
+    }
+
+    .floating-paper-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 20px 45px -15px rgba(14, 165, 233, 0.22), var(--glass-inset);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.25s ease;
+    }
+    .floating-paper-card:hover {
+      transform: rotate(0deg) translateY(-4px) scale(1.02) !important;
+      border-color: rgba(14, 165, 233, 0.65);
+      box-shadow: 0 24px 55px -12px rgba(17, 159, 225, 0.34);
+    }
+
+    /* ========================================================= */
+    /* MULTI-PAGE NAVIGATION PILLS & HIGH-CONTRAST D3 GRAPH      */
+    /* ========================================================= */
+    .nav-tab-btn {
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all 0.16s ease;
+    }
+    .nav-tab-btn:hover {
+      color: #0284c7;
+      background: rgba(14, 165, 233, 0.08);
+    }
+    body.dark .nav-tab-btn:hover {
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .nav-tab-btn.active {
+      background: linear-gradient(135deg, #00d2ff 0%, #0284c7 100%);
+      color: #ffffff !important;
+      box-shadow: 0 3px 10px -2px rgba(14, 165, 233, 0.45);
+    }
+
+    /* High-Contrast Citation Graph Labels (Crisp Dark Text in Light Mode) */
+    .graph-node-label {
+      fill: #071426;
+      stroke: rgba(255, 255, 255, 0.96);
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
+      paint-order: stroke fill;
+      font-weight: 700;
+      font-family: 'Inter', sans-serif;
+      pointer-events: none;
+    }
+    .graph-node-label--seed {
+      fill: #033d63;
+      font-weight: 800;
+    }
+    body.dark .graph-node-label {
+      fill: #f0f9ff;
+      stroke: rgba(6, 18, 38, 0.94);
+    }
+    body.dark .graph-node-label--seed {
+      fill: #ffffff;
+    }
+    .graph-link-line {
+      stroke: rgba(2, 132, 199, 0.52);
+      stroke-width: 1.6px;
+    }
+    .graph-link-line--cited-by {
+      stroke: rgba(6, 182, 212, 0.6);
+      stroke-dasharray: 4 3;
+    }
+    body.dark .graph-link-line {
+      stroke: rgba(56, 189, 248, 0.45);
+    }
+    body.dark .graph-link-line--cited-by {
+      stroke: rgba(34, 211, 238, 0.55);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-sky-500/25 selection:text-sky-400 relative">
 
   <!-- ========================================== -->
-  <!-- MINIMALISTIC COMPACT HEADER                -->
+  <!-- UNIFIED PERSISTENT MULTI-PAGE NAVBAR       -->
   <!-- ========================================== -->
-  <header style="background: var(--header-bg); border-color: var(--header-border);" class="border-b sticky top-0 z-50 transition-colors shadow-sm">
-    <div class="max-w-[1440px] mx-auto px-4 h-13 flex items-center justify-between relative z-10 py-2.5">
-      
+  <header id="app-header" style="background: var(--header-bg); border-color: var(--header-border);" class="border-b sticky top-0 z-50 backdrop-blur-md transition-colors shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
       <!-- Brand Logo -->
-      <div class="flex items-center gap-2.5 cursor-pointer" onclick="setQueryPreset('How Powerful are Graph Neural Networks?')">
+      <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="navigateTo('overview')" title="ScholarGraph Overview">
         <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-400 via-sky-500 to-blue-600 flex items-center justify-center shadow-md shadow-sky-500/30 ring-1 ring-sky-300/40">
           <i class="fa-solid fa-atom text-white text-sm"></i>
         </div>
         <div>
           <span class="text-base font-bold tracking-tight gradient-text">ScholarGraph</span>
-          <span style="color: var(--text-muted);" class="text-[9px] block -mt-1 font-semibold uppercase tracking-wider">AI Discovery</span>
+          <span style="color: var(--text-muted);" class="text-[9px] block -mt-1 font-semibold uppercase tracking-wider">AI Academic Engine</span>
         </div>
       </div>
 
-      <!-- Engine Architecture Pill -->
-      <div class="hidden md:flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-medium bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-400/25">
-        <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
-        <span>SciBERT + GraphSAGE</span>
-        <span class="opacity-40">&bull;</span>
-        <span>Gemini 3.5 Flash-Lite</span>
-        <span class="opacity-40">&bull;</span>
-        <span>LangGraph Agent</span>
-      </div>
+      <!-- 5-Page Route Switcher -->
+      <nav aria-label="Primary Pages" style="background: var(--pill-bg); border-color: var(--pill-border);" class="hidden lg:flex items-center gap-1 p-1 rounded-xl border text-xs font-semibold">
+        <button id="nav-btn-overview" onclick="navigateTo('overview')" class="nav-tab-btn active px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <i class="fa-solid fa-house text-[10px]"></i>
+          <span>Overview</span>
+        </button>
+        <button id="nav-btn-workspace" onclick="navigateTo('workspace')" class="nav-tab-btn px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <i class="fa-solid fa-compass text-[10px]"></i>
+          <span>Workspace</span>
+        </button>
+        <button id="nav-btn-evaluation" onclick="navigateTo('evaluation')" class="nav-tab-btn px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <i class="fa-solid fa-chart-line text-[10px]"></i>
+          <span>Model Evaluation</span>
+        </button>
+        <button id="nav-btn-explorer" onclick="navigateTo('explorer')" class="nav-tab-btn px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-nodes text-[10px]"></i>
+          <span>Graph Explorer</span>
+        </button>
+        <button id="nav-btn-architecture" onclick="navigateTo('architecture')" class="nav-tab-btn px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+          <i class="fa-solid fa-diagram-project text-[10px]"></i>
+          <span>Architecture</span>
+        </button>
+      </nav>
 
-      <!-- Header Actions -->
-      <div class="flex items-center gap-2">
-        <a href="#library-panel" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-main);" class="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 hover:border-sky-400 transition h-8">
+      <!-- Global Utilities: User Auth + Library + Theme Toggle -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="workspace-user-slot" class="flex items-center"></div>
+
+        <button onclick="openLibraryView()" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-main);" class="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-1.5 hover:border-sky-400 transition h-8" title="Open Saved Research Library">
           <i class="fa-solid fa-bookmark text-sky-500 text-[11px]"></i>
-          <span>Library</span>
+          <span class="hidden sm:inline">Library</span>
           <span id="reading-list-badge" class="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-sky-500 text-white">0</span>
-        </a>
+        </button>
 
-        <!-- Light / Dark Mode Toggle -->
         <button id="btn-theme-toggle" onclick="toggleTheme()" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-main);" class="w-8 h-8 rounded-lg border hover:border-sky-400 transition flex items-center justify-center" title="Toggle Light / Dark Mode">
           <i id="theme-icon" class="fa-solid fa-moon text-sky-500 text-xs"></i>
         </button>
       </div>
     </div>
+
+    <!-- Compact Responsive Page Switcher (Mobile / Tablet) -->
+    <div style="border-color: var(--header-border);" class="lg:hidden border-t px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto text-[11px] font-semibold">
+      <button id="mnav-btn-overview" onclick="navigateTo('overview')" class="nav-tab-btn active px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
+        <i class="fa-solid fa-house text-[9px]"></i> Overview
+      </button>
+      <button id="mnav-btn-workspace" onclick="navigateTo('workspace')" class="nav-tab-btn px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
+        <i class="fa-solid fa-compass text-[9px]"></i> Workspace
+      </button>
+      <button id="mnav-btn-evaluation" onclick="navigateTo('evaluation')" class="nav-tab-btn px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
+        <i class="fa-solid fa-chart-line text-[9px]"></i> Evaluation
+      </button>
+      <button id="mnav-btn-explorer" onclick="navigateTo('explorer')" class="nav-tab-btn px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
+        <i class="fa-solid fa-circle-nodes text-[9px]"></i> Graph Explorer
+      </button>
+      <button id="mnav-btn-architecture" onclick="navigateTo('architecture')" class="nav-tab-btn px-2.5 py-1 rounded-lg whitespace-nowrap flex items-center gap-1">
+        <i class="fa-solid fa-diagram-project text-[9px]"></i> Architecture
+      </button>
+    </div>
   </header>
+
+  <!-- ========================================== -->
+  <!-- PAGE 1: OVERVIEW + RESEARCHER LOGIN        -->
+  <!-- ========================================== -->
+  <div id="landing-view" class="min-h-screen flex flex-col relative overflow-x-clip">
+    <!-- Background Horizon Grid, Plasma Orb Arc & Academic Vector Sketches -->
+    <div class="hero-grid-bg absolute inset-0 pointer-events-none"></div>
+    <div class="hero-orb-arc w-[1250px] h-[1250px] rounded-full absolute left-1/2 -translate-x-1/2 top-[95px] sm:top-[75px] pointer-events-none opacity-90"></div>
+
+    <!-- Subtle Steel-Blue Scientific Sketch Accents -->
+    <svg class="hidden md:block absolute top-10 left-6 w-36 h-36 text-sky-500/20 pointer-events-none" viewBox="0 0 120 120" fill="none">
+      <ellipse cx="60" cy="60" rx="48" ry="18" stroke="currentColor" stroke-width="1.3" transform="rotate(28 60 60)"/>
+      <ellipse cx="60" cy="60" rx="48" ry="18" stroke="currentColor" stroke-width="1.3" transform="rotate(-28 60 60)"/>
+      <ellipse cx="60" cy="60" rx="48" ry="18" stroke="currentColor" stroke-width="1.3" transform="rotate(90 60 60)"/>
+      <circle cx="60" cy="60" r="5" fill="currentColor"/>
+    </svg>
+    <svg class="hidden md:block absolute top-14 right-8 w-40 h-40 text-cyan-500/20 pointer-events-none" viewBox="0 0 140 140" fill="none">
+      <circle cx="32" cy="36" r="7" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="96" cy="28" r="5" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="110" cy="86" r="9" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="48" cy="104" r="6" stroke="currentColor" stroke-width="1.5"/>
+      <line x1="38" y1="35" x2="91" y2="29" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="36" y1="42" x2="102" y2="81" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="97" y1="33" x2="108" y2="77" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="54" y1="102" x2="101" y2="89" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <line x1="34" y1="43" x2="46" y2="98" stroke="currentColor" stroke-width="1.2"/>
+    </svg>
+
+    <!-- Hero + Layered Editorial Paper Cards + Glass Login Portal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 sm:pt-12 pb-16 flex-1 w-full relative z-10 space-y-12">
+
+      <!-- Floating Editorial Academic Cards Flanking Wide Desktop Hero (Strict Outside Margins >=1680px) -->
+      <div class="hidden min-[1680px]:block pointer-events-none">
+        <!-- Left Paper Card ("Cell Leading Edge" aesthetic) -->
+        <div onclick="launchFromHeroPreset('Inductive Representation Learning on Large Graphs')" style="transform: rotate(-5deg);" class="floating-paper-card pointer-events-auto cursor-pointer rounded-xl p-3.5 w-56 absolute -left-60 top-24 space-y-2 backdrop-blur-md z-10">
+          <div class="flex items-center justify-between border-b pb-1.5" style="border-color: var(--card-border);">
+            <span class="text-[9px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-300">NeurIPS &bull; Review</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[9px] font-bold">96% Match</span>
+          </div>
+          <div class="text-xs font-bold leading-snug">Inductive Representation Learning on Large Graphs</div>
+          <div style="color: var(--text-muted);" class="text-[9px] grid grid-cols-2 gap-1.5 leading-tight opacity-85">
+            <span>Embeddings via local neighbor sampling...</span>
+            <span>21,376 citations &bull; GraphSAGE</span>
+          </div>
+        </div>
+
+        <!-- Right Paper Card (Stacked "Research Article Summary" aesthetic) -->
+        <div onclick="launchFromHeroPreset('How Powerful are Graph Neural Networks?')" style="transform: rotate(4deg);" class="floating-paper-card pointer-events-auto cursor-pointer rounded-xl p-3.5 w-56 absolute -right-60 top-28 space-y-2 backdrop-blur-md z-10">
+          <div class="flex items-center justify-between border-b pb-1.5" style="border-color: var(--card-border);">
+            <span class="text-[9px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-300">ICLR &bull; Summary</span>
+            <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 text-[9px] font-bold">10,562 cites</span>
+          </div>
+          <div class="text-xs font-bold leading-snug">How Powerful are Graph Neural Networks?</div>
+          <div style="color: var(--text-muted);" class="text-[9px] leading-tight opacity-85">
+            1-WL discriminative bounds &bull; Click to inspect D3 citation network
+          </div>
+        </div>
+      </div>
+
+      <!-- Centered Hero Command & Login Grid -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center relative z-20">
+        <!-- Hero Pitch & Quick-Launch Search (7 cols) -->
+        <div class="lg:col-span-7 space-y-5 text-center lg:text-left">
+          <div style="background: var(--pill-bg); border-color: var(--pill-border);" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-semibold text-sky-600 dark:text-sky-300 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span>Precision &bull; Semantics &bull; Citation Intelligence</span>
+          </div>
+
+          <div class="space-y-2">
+            <h1 class="text-3xl sm:text-5xl xl:text-6xl font-black tracking-[0.16em] gradient-text leading-tight">
+              SCHOLARGRAPH
+            </h1>
+            <p class="text-sm sm:text-lg font-extrabold tracking-[0.12em] uppercase" style="color: var(--text-main);">
+              Stop Guessing &mdash; Start Discovering
+            </p>
+          </div>
+
+          <p style="color: var(--text-muted);" class="text-sm sm:text-base leading-relaxed max-w-2xl mx-auto lg:mx-0">
+            Dual-signal AI research paper discovery fusing <strong style="color: var(--text-main);">SciBERT 768-d</strong> abstract semantics,
+            inductive <strong style="color: var(--text-main);">Residual GraphSAGE</strong> citation topology, and
+            <strong style="color: var(--text-main);">Google Gemini 3.5 Flash-Lite</strong> academic synthesis across <strong class="text-sky-500">94,471 papers</strong>.
+          </p>
+
+          <!-- Hero Instant Search Bar -->
+          <div class="glass-panel rounded-2xl p-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-xl mx-auto lg:mx-0">
+            <div class="relative flex-1 flex items-center">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 text-sky-500 text-xs"></i>
+              <input
+                id="hero-quick-query"
+                type="text"
+                onkeydown="if(event.key==='Enter') launchHeroSearch()"
+                placeholder="Try: How Powerful are Graph Neural Networks?"
+                style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);"
+                class="w-full pl-9 pr-3 py-2.5 rounded-xl border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+              />
+            </div>
+            <button onclick="launchHeroSearch()" class="px-4 py-2.5 gradient-btn text-white font-semibold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 shrink-0 transition">
+              <span>Discover Papers</span>
+              <i class="fa-solid fa-arrow-right text-[10px]"></i>
+            </button>
+          </div>
+
+          <!-- Quick Academic Preset Pills -->
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2 text-[11px]">
+            <span style="color: var(--text-muted);" class="font-medium">Explore:</span>
+            <button onclick="launchFromHeroPreset('How Powerful are Graph Neural Networks?')" style="background: var(--pill-bg); border-color: var(--pill-border);" class="px-2.5 py-1 rounded-full border hover:border-sky-400 text-sky-600 dark:text-sky-300 font-medium transition">GIN & Expressiveness</button>
+            <button onclick="launchFromHeroPreset('Inductive Representation Learning on Large Graphs')" style="background: var(--pill-bg); border-color: var(--pill-border);" class="px-2.5 py-1 rounded-full border hover:border-sky-400 text-cyan-600 dark:text-cyan-300 font-medium transition">GraphSAGE</button>
+            <button onclick="launchFromHeroPreset('Attention is All you Need')" style="background: var(--pill-bg); border-color: var(--pill-border);" class="px-2.5 py-1 rounded-full border hover:border-sky-400 text-sky-600 dark:text-sky-300 font-medium transition">Transformers</button>
+          </div>
+        </div>
+
+        <!-- Integrated Login / Sign Up Glass Portal (5 cols) -->
+        <div class="lg:col-span-5">
+          <div id="auth-portal-card" class="glass-panel rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 backdrop-blur-xl">
+
+            <!-- Signed-In Ready Panel (Hidden when Guest) -->
+            <div id="auth-logged-in-panel" class="hidden space-y-4 text-center py-2">
+              <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-400 to-sky-600 text-white mx-auto flex items-center justify-center shadow-lg shadow-sky-500/30 text-lg font-bold">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider">
+                  <i class="fa-solid fa-cloud"></i> Synced With Neon Postgres
+                </div>
+                <h3 id="auth-welcome-name" class="text-base font-bold pt-1">Welcome back, Researcher</h3>
+                <p id="auth-welcome-meta" style="color: var(--text-muted);" class="text-xs"></p>
+              </div>
+              <div class="space-y-2 pt-1">
+                <button onclick="enterWorkspace()" class="w-full py-2.5 gradient-btn text-white font-semibold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                  <span>Enter My Research Workspace</span>
+                  <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                </button>
+                <button onclick="handleLogout()" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-muted);" class="w-full py-2 rounded-xl border text-xs font-semibold hover:text-rose-500 hover:border-rose-400/50 transition">
+                  Sign Out
+                </button>
+              </div>
+            </div>
+
+            <!-- Sign In / Create Account Form Panel -->
+            <div id="auth-forms-panel" class="space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm sm:text-base font-bold">Researcher Access</h2>
+                  <p style="color: var(--text-muted);" class="text-[11px]">Sign in instantly with Google or your email</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-400/25 text-[9px] font-bold uppercase">Clerk + Neon</span>
+              </div>
+
+              <!-- One-Click Clerk Google OAuth Button -->
+              <div id="clerk-google-cta-wrap" class="space-y-2">
+                <button id="btn-overview-google-signin" type="button" onclick="startClerkGoogleSignIn()" class="w-full py-2.5 px-3 rounded-xl bg-white text-slate-900 border border-sky-200 dark:border-sky-400/50 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 shadow-sm hover:bg-sky-50 hover:border-sky-400 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99] cursor-pointer transition-all">
+                  <svg id="google-btn-logo" class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.105-2.96l-3.88-3.05c-1.09.73-2.49 1.16-4.225 1.16-3.24 0-5.98-2.19-6.96-5.13H1.04v3.14C3.08 21.19 7.22 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.04 14.02c-.25-.73-.39-1.51-.39-2.32s.14-1.59.39-2.32V6.24H1.04C.38 7.56 0 9.04 0 11.7s.38 4.14 1.04 5.46l4-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.22 0 3.08 2.81 1.04 6.24l4 3.14c.98-2.94 3.72-5.13 6.96-5.13Z"/>
+                  </svg>
+                  <i id="google-btn-spinner" class="hidden fa-solid fa-circle-notch fa-spin text-sky-600 text-xs"></i>
+                  <span id="google-btn-label">Continue with Google</span>
+                </button>
+                <div id="clerk-google-status" class="hidden p-2 rounded-lg bg-sky-500/10 border border-sky-400/30 text-sky-600 dark:text-sky-300 text-[11px] font-medium"></div>
+                <div class="flex items-center justify-between text-[10px]" style="color: var(--text-muted);">
+                  <span>Powered by Clerk OAuth</span>
+                  <button type="button" onclick="navigateTo('login')" class="cursor-pointer text-sky-600 dark:text-sky-400 hover:underline font-semibold">Open Dedicated Login Page &rarr;</button>
+                </div>
+                <div class="flex items-center gap-2 text-[10px] uppercase tracking-wider" style="color: var(--text-muted);">
+                  <span class="flex-1 h-px" style="background: var(--card-border);"></span>
+                  <span>or email login</span>
+                  <span class="flex-1 h-px" style="background: var(--card-border);"></span>
+                </div>
+              </div>
+
+              <!-- Sign In / Register Mode Switcher -->
+              <div style="background: var(--pill-bg); border-color: var(--card-border);" class="grid grid-cols-2 gap-1 p-1 rounded-xl border text-xs font-semibold">
+                <button id="auth-tab-login" type="button" onclick="switchAuthTab('login')" class="py-1.5 rounded-lg bg-sky-500 text-white shadow-sm transition">Sign In</button>
+                <button id="auth-tab-register" type="button" onclick="switchAuthTab('register')" style="color: var(--text-muted);" class="py-1.5 rounded-lg hover:text-sky-500 transition">Create Account</button>
+              </div>
+
+              <div id="auth-error-banner" class="hidden p-2.5 rounded-xl bg-rose-500/10 border border-rose-400/30 text-rose-600 dark:text-rose-300 text-[11px] font-medium"></div>
+
+              <form onsubmit="handleAuthSubmit(event)" class="space-y-2.5">
+                <div id="auth-register-fields" class="hidden space-y-2.5">
+                  <div>
+                    <label style="color: var(--text-muted);" class="block text-[10px] font-semibold uppercase mb-1">Full Name</label>
+                    <input id="auth-fullname" type="text" placeholder="e.g. Shubham Sharma" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/40" />
+                  </div>
+                  <div>
+                    <label style="color: var(--text-muted);" class="block text-[10px] font-semibold uppercase mb-1">Academic Role</label>
+                    <select id="auth-role" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none">
+                      <option value="CS Undergraduate">CS Undergraduate</option>
+                      <option value="Graduate Researcher">Graduate Researcher</option>
+                      <option value="Faculty Reviewer">Faculty Reviewer</option>
+                      <option value="ML Study Group">ML Study Group</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label style="color: var(--text-muted);" class="block text-[10px] font-semibold uppercase mb-1">Email Address</label>
+                  <input id="auth-email" type="email" required autocomplete="email" placeholder="yourname@gmail.com" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/40" />
+                </div>
+
+                <div>
+                  <label style="color: var(--text-muted);" class="block text-[10px] font-semibold uppercase mb-1">Password</label>
+                  <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 characters" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="w-full px-3 py-2 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/40" />
+                </div>
+
+                <button id="btn-auth-submit" type="submit" class="w-full py-2.5 gradient-btn text-white font-semibold rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                  <span id="auth-submit-label">Sign In &amp; Enter Workspace</span>
+                  <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                </button>
+              </form>
+
+              <div style="border-color: var(--card-border);" class="pt-3 border-t flex flex-col gap-2">
+                <button type="button" onclick="enterWorkspace()" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-main);" class="w-full py-2 rounded-xl border text-xs font-semibold hover:border-sky-400 hover:text-sky-600 dark:hover:text-sky-300 flex items-center justify-center gap-2 transition">
+                  <i class="fa-regular fa-compass text-sky-500"></i>
+                  <span>Continue Without Sign In</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Quantitative Metric Telemetry Ribbon -->
+      <section id="landing-benchmarks" class="glass-panel rounded-2xl p-4 sm:p-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 text-center">
+        <div>
+          <div class="text-lg sm:text-2xl font-black gradient-text">94,471</div>
+          <div style="color: var(--text-muted);" class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">Curated Papers</div>
+        </div>
+        <div>
+          <div class="text-lg sm:text-2xl font-black text-sky-600 dark:text-sky-400">56,433</div>
+          <div style="color: var(--text-muted);" class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">FAISS SciBERT Vectors</div>
+        </div>
+        <div>
+          <div class="text-lg sm:text-2xl font-black text-cyan-600 dark:text-cyan-400">92,081</div>
+          <div style="color: var(--text-muted);" class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">Citation Graph Nodes</div>
+        </div>
+        <div>
+          <div class="text-lg sm:text-2xl font-black text-emerald-600 dark:text-emerald-400">+100.2%</div>
+          <div style="color: var(--text-muted);" class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">MRR Gain vs Text Only</div>
+        </div>
+        <div class="col-span-2 sm:col-span-1">
+          <div class="text-lg sm:text-2xl font-black text-blue-600 dark:text-blue-400">73.79%</div>
+          <div style="color: var(--text-muted);" class="text-[10px] font-semibold uppercase tracking-wider mt-0.5">Zero-Leakage ROC-AUC</div>
+        </div>
+      </section>
+
+      <!-- 4-Card Interactive Pages & Capabilities Showcase -->
+      <section id="landing-architecture" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div onclick="navigateTo('workspace')" class="glass-card cursor-pointer rounded-2xl p-4 space-y-2 group">
+          <div class="flex items-center justify-between">
+            <div class="w-8 h-8 rounded-xl bg-sky-500/15 text-sky-500 flex items-center justify-center border border-sky-400/25">
+              <i class="fa-solid fa-sliders text-xs"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-sky-500 opacity-75 group-hover:opacity-100 transition">Open Workspace &rarr;</span>
+          </div>
+          <h3 class="text-xs sm:text-sm font-bold">Dual-Signal &alpha; Fusion</h3>
+          <p style="color: var(--text-muted);" class="text-[11px] leading-relaxed">Slide dynamically between SciBERT 768-d conceptual similarity and GraphSAGE 128-d citation affinity, plus Neon cloud library.</p>
+        </div>
+
+        <div onclick="navigateTo('evaluation')" class="glass-card cursor-pointer rounded-2xl p-4 space-y-2 group">
+          <div class="flex items-center justify-between">
+            <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center border border-emerald-400/25">
+              <i class="fa-solid fa-chart-line text-xs"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-emerald-500 opacity-75 group-hover:opacity-100 transition">View Benchmarks &rarr;</span>
+          </div>
+          <h3 class="text-xs sm:text-sm font-bold">Model Evaluation &amp; Ablation</h3>
+          <p style="color: var(--text-muted);" class="text-[11px] leading-relaxed">Inspect 12-epoch GraphSAGE training curves, 0.0&ndash;1.0 &alpha; sensitivity sweeps, MRR gains, and case studies.</p>
+        </div>
+
+        <div onclick="navigateTo('explorer')" class="glass-card cursor-pointer rounded-2xl p-4 space-y-2 group">
+          <div class="flex items-center justify-between">
+            <div class="w-8 h-8 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center border border-blue-400/25">
+              <i class="fa-solid fa-circle-nodes text-xs"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-blue-500 opacity-75 group-hover:opacity-100 transition">Explore Network &rarr;</span>
+          </div>
+          <h3 class="text-xs sm:text-sm font-bold">Corpus &amp; Graph Explorer</h3>
+          <p style="color: var(--text-muted);" class="text-[11px] leading-relaxed">Interactive full-width D3 citation explorer across 92,081 nodes, corpus timelines, venues, and citation hubs.</p>
+        </div>
+
+        <div onclick="navigateTo('architecture')" class="glass-card cursor-pointer rounded-2xl p-4 space-y-2 group">
+          <div class="flex items-center justify-between">
+            <div class="w-8 h-8 rounded-xl bg-cyan-500/15 text-cyan-500 flex items-center justify-center border border-cyan-400/25">
+              <i class="fa-solid fa-diagram-project text-xs"></i>
+            </div>
+            <span class="text-[10px] font-semibold text-cyan-500 opacity-75 group-hover:opacity-100 transition">View System Design &rarr;</span>
+          </div>
+          <h3 class="text-xs sm:text-sm font-bold">Architecture &amp; LangGraph</h3>
+          <p style="color: var(--text-muted);" class="text-[11px] leading-relaxed">Deep dive into the 4-stage LangGraph agentic flow, Gemini 3.5 Flash-Lite, FAISS + Neon diagnostics, and ER diagrams.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- PAGE 2: MAIN APPLICATION WORKSPACE VIEW    -->
+  <!-- ========================================== -->
+  <div id="workspace-view" class="hidden min-h-screen flex flex-col">
 
   <!-- ========================================== -->
   <!-- ALL-IN-ONE UNIFIED WORKSPACE               -->
@@ -174,7 +612,7 @@
     <!-- ========================================== -->
     <!-- UNIFIED SEARCH & FUSION CONTROL BAR        -->
     <!-- ========================================== -->
-    <section class="glass-panel rounded-2xl p-3.5 space-y-3">
+    <section class="glass-panel relative z-30 rounded-2xl p-3.5 space-y-3">
       
       <!-- Search Input with Mode Selector -->
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
@@ -190,18 +628,19 @@
         </div>
 
         <!-- Input Box -->
-        <div class="relative flex-1">
+        <div id="workspace-search-box" class="relative flex-1">
           <div class="relative flex items-center">
             <i class="fa-solid fa-search absolute left-3.5 text-sky-400 text-xs"></i>
             <input 
               type="text" 
               id="search-input"
+              autocomplete="off"
               oninput="handleSearchInput(this.value)"
-              onkeydown="if(event.key==='Enter') executeSearch()"
-              placeholder="Search paper title or enter research topic..."
+              onkeydown="if(event.key==='Enter'){hideAutocomplete();executeSearch();}else if(event.key==='Escape'){hideAutocomplete();}"
+              placeholder="Search any paper title or enter research topic..."
               style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);"
               class="w-full pl-9 pr-28 py-2.5 rounded-xl border text-xs sm:text-sm transition focus:outline-none focus:ring-2 focus:ring-sky-400/40 focus:border-sky-400 shadow-inner"
-              value="How Powerful are Graph Neural Networks?"
+              value=""
             />
             
             <button id="btn-clear-search" onclick="clearSearchInput()" class="hidden absolute right-24 text-slate-400 hover:text-sky-500 p-1 transition" title="Clear">
@@ -210,7 +649,7 @@
 
             <button 
               id="btn-recommend"
-              onclick="executeSearch()"
+              onclick="hideAutocomplete(); executeSearch();"
               class="absolute right-1 px-3.5 py-1.5 gradient-btn text-white font-semibold rounded-lg text-xs transition flex items-center gap-1">
               <span>Recommend</span>
               <i class="fa-solid fa-arrow-right text-[9px]"></i>
@@ -218,7 +657,7 @@
           </div>
 
           <!-- Autocomplete Dropdown -->
-          <div id="autocomplete-dropdown" style="background: var(--card-bg); border-color: var(--card-border);" class="hidden absolute left-0 right-0 top-full mt-1 rounded-xl border shadow-2xl z-40 max-h-64 overflow-y-auto"></div>
+          <div id="autocomplete-dropdown" style="border-color: var(--card-border);" class="hidden absolute left-0 right-0 top-full mt-1 rounded-xl border bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl shadow-2xl z-50 max-h-64 overflow-y-auto"></div>
         </div>
       </div>
 
@@ -368,20 +807,23 @@
         
         <!-- CARD 1: LIVE CITATION NETWORK GRAPH -->
         <section class="glass-panel rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <div class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-[10px] border border-sky-400/30">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-[10px] border border-sky-400/30 shrink-0">
                 <i class="fa-solid fa-circle-nodes"></i>
               </div>
-              <div>
+              <div class="min-w-0">
                 <h3 class="text-xs font-bold leading-tight">Citation Subgraph</h3>
-                <span id="graph-seed-title" style="color: var(--text-muted);" class="text-[9px] block truncate max-w-[180px]">1-Hop Local Topology</span>
+                <span id="graph-seed-title" style="color: var(--text-muted);" class="text-[9px] block truncate max-w-[155px]">1-Hop Local Topology</span>
               </div>
             </div>
             
-            <div class="flex items-center gap-2 text-[10px]">
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-500"></span> Seed</span>
-              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> Neighbor</span>
+            <div class="flex items-center gap-2 text-[10px] shrink-0">
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-600"></span> Seed</span>
+              <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Neighbor</span>
+              <button onclick="openCurrentSeedInExplorer()" class="px-1.5 py-0.5 rounded bg-sky-500/10 hover:bg-sky-500 hover:text-white text-sky-600 dark:text-sky-300 border border-sky-400/30 text-[9px] font-semibold transition" title="Open Full Graph Explorer">
+                Expand
+              </button>
             </div>
           </div>
 
@@ -435,16 +877,16 @@
         </section>
 
         <!-- CARD 3: EVALUATION & BENCHMARKS -->
-        <section class="glass-panel rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
+        <section class="glass-panel rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
               <div class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-[10px] border border-sky-400/30">
                 <i class="fa-solid fa-chart-line"></i>
               </div>
               <h3 class="text-xs font-bold">Model Benchmarks</h3>
             </div>
-            <button onclick="toggleEvalDetails()" class="text-[10px] text-sky-500 hover:text-sky-600 font-semibold transition">
-              <span id="eval-toggle-text">View Table & Chart</span>
+            <button onclick="toggleEvalDetails()" class="text-[10px] text-sky-600 dark:text-sky-400 hover:underline font-semibold transition">
+              <span id="eval-toggle-text">Quick View</span>
               <i id="eval-toggle-icon" class="fa-solid fa-chevron-down text-[9px] ml-0.5"></i>
             </button>
           </div>
@@ -491,18 +933,643 @@
               <canvas id="evalChart"></canvas>
             </div>
           </div>
+
+          <button onclick="navigateTo('evaluation')" class="w-full py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500 hover:text-white text-sky-600 dark:text-sky-300 border border-sky-400/30 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+            <span>Open Full Model Evaluation Page</span>
+            <i class="fa-solid fa-arrow-right text-[9px]"></i>
+          </button>
         </section>
 
       </div>
     </div>
   </main>
+  </div><!-- /#workspace-view -->
 
   <!-- ========================================== -->
-  <!-- MINIMALISTIC FOOTER                        -->
+  <!-- PAGE 3: MODEL EVALUATION & BENCHMARKS VIEW -->
   <!-- ========================================== -->
-  <footer style="border-color: var(--header-border); color: var(--text-muted);" class="border-t py-2.5 text-center text-[10px] relative z-10 transition-colors">
-    ScholarGraph &bull; SciBERT Embeddings + GraphSAGE Inductive Citation Graph + LangGraph & Google Gemini
+  <div id="evaluation-view" class="hidden min-h-screen flex flex-col">
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex-1 w-full relative z-10 space-y-5">
+
+      <!-- Page Banner -->
+      <section class="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-400/30 text-[10px] font-bold uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Zero-Leakage Empirical Benchmark Suite
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Model Evaluation &amp; Ablation Analysis</h1>
+          <p style="color: var(--text-muted);" class="text-xs max-w-2xl">
+            Evaluated on strictly held-out future/masked citation edges across 92,081 GraphSAGE nodes and 1,000 ranked test queries (100 candidates/query).
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="navigateTo('workspace', { query: 'How Powerful are Graph Neural Networks?', mode: 'seed' })" class="px-3.5 py-2 gradient-btn text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-play text-[10px]"></i>
+            <span>Run GIN Case Study Live</span>
+          </button>
+          <button onclick="navigateTo('explorer')" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-main);" class="px-3.5 py-2 rounded-xl border text-xs font-semibold hover:border-sky-400 transition flex items-center gap-1.5">
+            <i class="fa-solid fa-circle-nodes text-sky-500 text-[11px]"></i>
+            <span>Inspect Citation Graph</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 5 KPI Cards -->
+      <section class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3.5">
+        <div class="glass-card rounded-2xl p-4">
+          <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Test ROC-AUC</div>
+          <div id="eval-kpi-auc" class="text-2xl font-black text-cyan-600 dark:text-cyan-400 mt-1">73.79%</div>
+          <div id="eval-kpi-ap" style="color: var(--text-muted);" class="text-[10px] mt-1 font-medium">Average Precision: 67.63%</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Hybrid MRR (&alpha;=0.60)</div>
+          <div id="eval-kpi-mrr" class="text-2xl font-black text-sky-600 dark:text-sky-400 mt-1">0.4672</div>
+          <div class="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 font-bold">+100.2% vs SciBERT Only</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Hybrid Hits@10</div>
+          <div id="eval-kpi-hits10" class="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">58.40%</div>
+          <div id="eval-kpi-hits20" style="color: var(--text-muted);" class="text-[10px] mt-1 font-medium">Hits@20: 71.0% &bull; Hits@5: 53.3%</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4">
+          <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Pos / Neg Sim Margin</div>
+          <div id="eval-kpi-margin" class="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">+0.2471</div>
+          <div id="eval-kpi-posneg" style="color: var(--text-muted);" class="text-[10px] mt-1 font-medium">0.5649 pos vs 0.3178 neg</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 col-span-2 md:col-span-1">
+          <div style="color: var(--text-muted);" class="text-[10px] font-bold uppercase tracking-wider">Strict Edge Splits</div>
+          <div id="eval-kpi-splits" class="text-lg font-black text-sky-700 dark:text-sky-300 mt-1 font-mono">87,960 / 5,174 / 10,348</div>
+          <div style="color: var(--text-muted);" class="text-[10px] mt-1 font-medium">Train / Val / Test (No Leakage)</div>
+        </div>
+      </section>
+
+      <!-- Row 1: Baseline Ranking Comparison + Interactive Alpha Sensitivity Sweep -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left 6 cols: Baseline Comparison -->
+        <div class="lg:col-span-6 glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-ranking-star text-sky-500"></i>
+                <span>Ranking Benchmark Comparison (1,000 Test Queries)</span>
+              </h2>
+              <p style="color: var(--text-muted);" class="text-[11px]">SciBERT vs GraphSAGE vs Hybrid Fusion (&alpha;=0.60)</p>
+            </div>
+          </div>
+
+          <div class="h-64">
+            <canvas id="evalPageComparisonChart"></canvas>
+          </div>
+
+          <div class="overflow-x-auto border rounded-xl" style="border-color: var(--card-border);">
+            <table class="w-full text-left text-xs">
+              <thead style="background: var(--pill-bg); border-color: var(--card-border); color: var(--text-muted);" class="text-[10px] uppercase border-b">
+                <tr>
+                  <th class="px-3 py-2">Recommender Model</th>
+                  <th class="px-3 py-2 text-right">MRR</th>
+                  <th class="px-3 py-2 text-right">Hits@5</th>
+                  <th class="px-3 py-2 text-right">Hits@10</th>
+                  <th class="px-3 py-2 text-right">Hits@20</th>
+                </tr>
+              </thead>
+              <tbody id="eval-full-table-body" style="border-color: var(--card-border);" class="divide-y"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right 6 cols: Alpha Fusion Sweep -->
+        <div class="lg:col-span-6 glass-panel rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <i class="fa-solid fa-sliders text-cyan-500"></i>
+                <span>&alpha; Sensitivity Sweep (&alpha; = 0.0 &rarr; 1.0)</span>
+              </h2>
+              <p style="color: var(--text-muted);" class="text-[11px]">Trade-off between citation neighborhood recall and cold-start semantic flexibility</p>
+            </div>
+            <span id="eval-alpha-pill" class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/30 text-[11px] font-bold font-mono">&alpha; = 0.6</span>
+          </div>
+
+          <div class="h-64">
+            <canvas id="evalAlphaSweepChart"></canvas>
+          </div>
+
+          <!-- Interactive Alpha Inspector Scrubber -->
+          <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3 rounded-xl border space-y-2">
+            <div class="flex items-center justify-between gap-3">
+              <label for="eval-alpha-scrubber" class="text-[11px] font-bold text-sky-600 dark:text-sky-300">Inspect Operating Point:</label>
+              <input id="eval-alpha-scrubber" type="range" min="0" max="10" step="1" value="6" oninput="updateEvalAlphaInspector(this.value)" class="flex-1 h-1.5 rounded-lg appearance-none cursor-pointer accent-sky-500 bg-sky-200 dark:bg-slate-700" />
+            </div>
+            <div id="eval-alpha-readout" class="grid grid-cols-4 gap-2 text-center pt-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 2: GraphSAGE 12-Epoch Training Curves & Separation -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 glass-panel rounded-2xl p-4 space-y-2.5">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-wave-square text-sky-500"></i>
+              <span>GraphSAGE Link Prediction Convergence (Epochs 1&ndash;12)</span>
+            </h2>
+            <p style="color: var(--text-muted);" class="text-[11px]">Validation ROC-AUC &amp; Average Precision rising as BCE training loss converges cleanly</p>
+          </div>
+          <div class="h-64">
+            <canvas id="evalTrainingChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass-panel rounded-2xl p-4 space-y-2.5">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-arrows-left-right-to-line text-emerald-500"></i>
+              <span>Positive Cited vs Negative Non-Cited Cosine Separation</span>
+            </h2>
+            <p style="color: var(--text-muted);" class="text-[11px]">True citation edges pull ahead from epoch 6 onward, reaching +0.2471 separation on held-out test pairs</p>
+          </div>
+          <div class="h-64">
+            <canvas id="evalSeparationChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Row 3: Canonical Case Study Table -->
+      <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-flask text-cyan-500"></i>
+              <span>Benchmark Case Study: &ldquo;How Powerful are Graph Neural Networks?&rdquo; (ICLR 2018)</span>
+            </h2>
+            <p style="color: var(--text-muted);" class="text-[11px]">Top-5 Dual-Signal rankings showing SciBERT conceptual match + GraphSAGE structural proximity at &alpha;=0.60</p>
+          </div>
+          <button onclick="navigateTo('workspace', { query: 'How Powerful are Graph Neural Networks?', mode: 'seed' })" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/30 text-xs font-semibold hover:bg-sky-500 hover:text-white transition flex items-center gap-1.5">
+            <span>Inspect Live in Workspace</span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border rounded-xl" style="border-color: var(--card-border);">
+          <table class="w-full text-left text-xs">
+            <thead style="background: var(--pill-bg); border-color: var(--card-border); color: var(--text-muted);" class="text-[10px] uppercase border-b">
+              <tr>
+                <th class="px-3 py-2">#</th>
+                <th class="px-3 py-2">Paper Title</th>
+                <th class="px-3 py-2">Venue / Year</th>
+                <th class="px-3 py-2 text-right">Citations</th>
+                <th class="px-3 py-2 text-right">SciBERT</th>
+                <th class="px-3 py-2 text-right">GraphSAGE</th>
+                <th class="px-3 py-2 text-right">Hybrid Match</th>
+              </tr>
+            </thead>
+            <tbody id="eval-case-study-body" style="border-color: var(--card-border);" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Row 4: High-Resolution Publication Figures -->
+      <section class="glass-panel rounded-2xl p-4 sm:p-5 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i class="fa-regular fa-images text-sky-500"></i>
+            <span>Exported Evaluation Figures (Click to Enlarge)</span>
+          </h2>
+          <p style="color: var(--text-muted);" class="text-[11px]">Matplotlib publication figures stored in <span class="code-font">college_submission/images/</span></p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div onclick="openDiagramModal('/diagrams/01_graphsage_training_curves.png', 'GraphSAGE 12-Epoch Training Curves')" class="glass-card cursor-pointer rounded-xl p-2.5 space-y-2">
+            <img src="/diagrams/01_graphsage_training_curves.png" alt="Training Curves" class="w-full h-40 object-cover rounded-lg bg-white" loading="lazy" />
+            <div class="text-xs font-bold">01. GraphSAGE Training Curves</div>
+          </div>
+          <div onclick="openDiagramModal('/diagrams/03_ranking_benchmark_comparison.png', 'Ranking Benchmark Comparison')" class="glass-card cursor-pointer rounded-xl p-2.5 space-y-2">
+            <img src="/diagrams/03_ranking_benchmark_comparison.png" alt="Ranking Benchmark Comparison" class="w-full h-40 object-cover rounded-lg bg-white" loading="lazy" />
+            <div class="text-xs font-bold">02. Ranking Benchmark Comparison</div>
+          </div>
+          <div onclick="openDiagramModal('/diagrams/04_alpha_sensitivity_sweep.png', 'Alpha Sensitivity Sweep')" class="glass-card cursor-pointer rounded-xl p-2.5 space-y-2">
+            <img src="/diagrams/04_alpha_sensitivity_sweep.png" alt="Alpha Sensitivity Sweep" class="w-full h-40 object-cover rounded-lg bg-white" loading="lazy" />
+            <div class="text-xs font-bold">03. &alpha; Sensitivity Sweep</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /#evaluation-view -->
+
+  <!-- ========================================== -->
+  <!-- PAGE 4: CORPUS & CITATION GRAPH EXPLORER   -->
+  <!-- ========================================== -->
+  <div id="explorer-view" class="hidden min-h-screen flex flex-col">
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex-1 w-full relative z-10 space-y-5">
+
+      <!-- Page Banner -->
+      <section class="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/30 text-[10px] font-bold uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span> Interactive 92,081-Node Citation Topology
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Corpus Analytics &amp; Citation Graph Explorer</h1>
+          <p style="color: var(--text-muted);" class="text-xs max-w-2xl">
+            Inspect full 1-hop incoming and outgoing citation neighborhoods, explore publication trends across 94,471 curated papers, and jump from any citation hub straight into discovery.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="explorer-depth-select" onchange="reloadCurrentExplorerGraph()" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="px-3 py-2 rounded-xl border text-xs font-semibold">
+            <option value="12">12 Neighbors</option>
+            <option value="20" selected>20 Neighbors</option>
+            <option value="30">30 Neighbors</option>
+            <option value="40">40 Neighbors</option>
+          </select>
+          <button onclick="openCurrentExplorerPaperInWorkspace()" class="px-3.5 py-2 gradient-btn text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-wand-magic-sparkles text-[10px]"></i>
+            <span>Recommend Similar in Workspace</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 6 Telemetry Stats -->
+      <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="glass-card rounded-2xl p-3.5">
+          <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">Catalog Papers</div>
+          <div id="corp-stat-papers" class="text-xl font-black gradient-text mt-0.5">94,471</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">FAISS Index</div>
+          <div id="corp-stat-faiss" class="text-xl font-black text-sky-600 dark:text-sky-400 mt-0.5">56,433</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">Graph Nodes</div>
+          <div id="corp-stat-nodes" class="text-xl font-black text-cyan-600 dark:text-cyan-400 mt-0.5">92,081</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">Directed Edges</div>
+          <div id="corp-stat-edges" class="text-xl font-black text-blue-600 dark:text-blue-400 mt-0.5">103,482</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">Max Graph Degree</div>
+          <div id="corp-stat-maxdeg" class="text-xl font-black text-emerald-600 dark:text-emerald-400 mt-0.5">383</div>
+        </div>
+        <div class="glass-card rounded-2xl p-3.5">
+          <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">Feature Coverage</div>
+          <div id="corp-stat-cov" class="text-xl font-black text-sky-600 dark:text-sky-300 mt-0.5">100.0%</div>
+        </div>
+      </section>
+
+      <!-- Full-Width Interactive Graph Canvas + Node Inspector -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+        <div class="lg:col-span-8 glass-panel rounded-2xl p-4 space-y-3 flex flex-col">
+          <!-- Graph Toolbar & Paper Quick-Search -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="relative flex-1">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-sky-500 text-xs"></i>
+              <input id="explorer-search-input" type="text" oninput="handleExplorerSearch(this.value)" placeholder="Search any graph paper (e.g. GraphSAGE, Attention is All you Need, GIN)..." style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="w-full pl-8 pr-3 py-2 rounded-xl border text-xs focus:outline-none focus:ring-2 focus:ring-sky-400/40" />
+              <div id="explorer-autocomplete" style="background: var(--card-bg); border-color: var(--card-border);" class="hidden absolute left-0 right-0 top-full mt-1 rounded-xl border shadow-2xl z-30 max-h-60 overflow-y-auto"></div>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-[10px] shrink-0">
+              <span class="flex items-center gap-1 px-2 py-1 rounded-lg border" style="background: var(--pill-bg); border-color: var(--card-border);"><span class="w-2 h-2 rounded-full bg-sky-600"></span> Seed</span>
+              <span class="flex items-center gap-1 px-2 py-1 rounded-lg border" style="background: var(--pill-bg); border-color: var(--card-border);"><span class="w-2 h-2 rounded-full bg-sky-400"></span> Cites</span>
+              <span class="flex items-center gap-1 px-2 py-1 rounded-lg border" style="background: var(--pill-bg); border-color: var(--card-border);"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Cited By</span>
+              <button onclick="zoomExplorerGraph(1.25)" style="background: var(--pill-bg); border-color: var(--card-border);" class="w-7 h-7 rounded-lg border hover:border-sky-400 font-bold">+</button>
+              <button onclick="zoomExplorerGraph(0.8)" style="background: var(--pill-bg); border-color: var(--card-border);" class="w-7 h-7 rounded-lg border hover:border-sky-400 font-bold">&minus;</button>
+              <button onclick="resetExplorerZoom()" style="background: var(--pill-bg); border-color: var(--card-border);" class="px-2 h-7 rounded-lg border hover:border-sky-400 font-semibold">Reset</button>
+            </div>
+          </div>
+
+          <div id="explorer-graph-container" style="border-color: var(--card-border); background: var(--pill-bg);" class="w-full h-[460px] rounded-xl border relative overflow-hidden">
+            <svg id="explorer-graph-svg" class="w-full h-full"></svg>
+            <div style="color: var(--text-muted);" class="absolute bottom-2 left-3 text-[10px] font-medium pointer-events-none">
+              Click any node to inspect paper details &bull; Drag nodes &bull; Scroll to zoom
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 4 cols: Node Inspector -->
+        <div class="lg:col-span-4 glass-panel rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between border-b pb-2" style="border-color: var(--card-border);">
+              <span class="text-xs font-bold flex items-center gap-1.5">
+                <i class="fa-solid fa-crosshairs text-sky-500"></i>
+                <span>Selected Node Inspector</span>
+              </span>
+              <span id="explorer-node-role" class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-600 dark:text-sky-300 text-[10px] font-bold">Seed Hub</span>
+            </div>
+
+            <h3 id="explorer-node-title" class="text-sm font-bold leading-snug">Select a paper or click any node</h3>
+            <div id="explorer-node-meta" style="color: var(--text-muted);" class="text-[11px]">Click nodes inside the interactive network on the left or pick a hub below.</div>
+
+            <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3 rounded-xl border">
+              <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase mb-1">Abstract Excerpt</div>
+              <p id="explorer-node-abstract" style="color: var(--text-main);" class="text-xs leading-relaxed line-clamp-6">No paper selected yet.</p>
+            </div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t" style="border-color: var(--card-border);">
+            <button id="btn-explorer-recenter" onclick="recenterExplorerOnSelected()" class="w-full py-2 gradient-btn text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-arrows-to-dot text-[10px]"></i>
+              <span>Focus Ego Network on Selected Node</span>
+            </button>
+            <button id="btn-explorer-send-ws" onclick="openSelectedExplorerNodeInWorkspace()" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-main);" class="w-full py-2 rounded-xl border text-xs font-semibold hover:border-sky-400 transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-compass text-sky-500 text-[10px]"></i>
+              <span>Find Similar Papers in Workspace</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Corpus Charts Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-6 glass-panel rounded-2xl p-4 space-y-2">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-calendar-days text-sky-500"></i>
+            <span>Publication Year Distribution Across Corpus</span>
+          </h2>
+          <div class="h-60">
+            <canvas id="corpusYearChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 glass-panel rounded-2xl p-4 space-y-2">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-building-columns text-cyan-500"></i>
+            <span>Top Academic Venues &amp; Conferences</span>
+          </h2>
+          <div class="h-60">
+            <canvas id="corpusVenueChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Top Citation Hubs Table -->
+      <section class="glass-panel rounded-2xl p-4 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-star text-amber-500"></i>
+            <span>Top Influential Citation Hubs in Knowledge Graph</span>
+          </h2>
+          <p style="color: var(--text-muted);" class="text-[11px]">Click <strong>Load Graph</strong> to visualize any hub's 1-hop topology above</p>
+        </div>
+        <div class="overflow-x-auto border rounded-xl" style="border-color: var(--card-border);">
+          <table class="w-full text-left text-xs">
+            <thead style="background: var(--pill-bg); border-color: var(--card-border); color: var(--text-muted);" class="text-[10px] uppercase border-b">
+              <tr>
+                <th class="px-3 py-2">Paper Title</th>
+                <th class="px-3 py-2">Venue / Year</th>
+                <th class="px-3 py-2 text-right">Citations</th>
+                <th class="px-3 py-2 text-right">Graph Degree</th>
+                <th class="px-3 py-2 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="explorer-hubs-body" style="border-color: var(--card-border);" class="divide-y"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /#explorer-view -->
+
+  <!-- ========================================== -->
+  <!-- PAGE 5: SYSTEM ARCHITECTURE & DIAGNOSTICS  -->
+  <!-- ========================================== -->
+  <div id="architecture-view" class="hidden min-h-screen flex flex-col">
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 flex-1 w-full relative z-10 space-y-5">
+
+      <!-- Banner -->
+      <section class="glass-panel rounded-2xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border border-cyan-400/30 text-[10px] font-bold uppercase tracking-wider">
+            <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span> Dual-Tower Hybrid GNN + Agentic Orchestration
+          </div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">System Architecture &amp; Live Infrastructure</h1>
+          <p style="color: var(--text-muted);" class="text-xs max-w-2xl">
+            Complete end-to-end architecture pairing frozen SciBERT vector indexing, PyTorch Geometric GraphSAGE inductive embeddings, LangGraph + Google Gemini orchestration, and Neon Lakebase Postgres.
+          </p>
+        </div>
+
+        <button onclick="loadArchitectureDiagnostics(true)" class="self-start md:self-auto px-3.5 py-2 gradient-btn text-white rounded-xl text-xs font-semibold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-rotate text-[10px]"></i>
+          <span>Refresh Live Diagnostics</span>
+        </button>
+      </section>
+
+      <!-- Live System Health + Hybrid Math Equation -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Left 7 cols: Interactive Pipeline Flow -->
+        <div class="lg:col-span-7 glass-panel rounded-2xl p-5 space-y-4">
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-diagram-project text-sky-500"></i>
+            <span>4-Stage LangGraph + Two-Tower Scoring Pipeline</span>
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3.5 rounded-xl border space-y-1">
+              <div class="text-[10px] font-bold uppercase text-sky-600 dark:text-sky-300">Stage 1 &bull; IntentAnalysisNode</div>
+              <div class="text-xs font-bold">Query &amp; Seed Disambiguation</div>
+              <p style="color: var(--text-muted);" class="text-[11px]">Routes input cleanly across <span class="code-font">seed_exploration</span>, <span class="code-font">user_reading_list</span>, or cold-start <span class="code-font">topic_query</span>.</p>
+            </div>
+            <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3.5 rounded-xl border space-y-1">
+              <div class="text-[10px] font-bold uppercase text-cyan-600 dark:text-cyan-300">Stage 2 &bull; SemanticRetrievalNode</div>
+              <div class="text-xs font-bold">SciBERT + FAISS IndexFlatIP</div>
+              <p style="color: var(--text-muted);" class="text-[11px]">Encodes query via <span class="code-font">allenai/scibert_scivocab_uncased</span> (768-d) and pulls top-60 semantic candidates in ms.</p>
+            </div>
+            <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3.5 rounded-xl border space-y-1">
+              <div class="text-[10px] font-bold uppercase text-blue-600 dark:text-blue-300">Stage 3 &bull; GraphSAGEFusionNode</div>
+              <div class="text-xs font-bold">Inductive 2-Layer GraphSAGE</div>
+              <p style="color: var(--text-muted);" class="text-[11px]">Scores topological proximity using 128-d L2-normalized citation embeddings + bounded log-citation prior.</p>
+            </div>
+            <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3.5 rounded-xl border space-y-1">
+              <div class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-300">Stage 4 &bull; ExplainabilityNode</div>
+              <div class="text-xs font-bold">Gemini 3.5 Flash-Lite Advisor</div>
+              <p style="color: var(--text-muted);" class="text-[11px]">Synthesizes reading paths &amp; rationales traced via LangSmith Cloud + per-paper Ask-AI and Compare.</p>
+            </div>
+          </div>
+
+          <div style="background: var(--advisor-bg); border-color: var(--advisor-border); color: var(--advisor-text);" class="p-3.5 rounded-xl border space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider">Bounded Convex Hybrid Fusion Formula</div>
+            <div class="code-font text-xs font-semibold">
+              S_hybrid(u, v) = (1 - &beta;) &middot; [&alpha; &middot; S_sem(u, v) + (1 - &alpha;) &middot; S_graph(u, v)] + &beta; &middot; P_cite(v) &isin; [0, 1]
+            </div>
+            <p class="text-[11px] opacity-85">
+              With min-max normalization on both signals and clamped inputs (<span class="code-font">&beta; = 0.05</span>), match percentages never exceed <strong>100%</strong>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right 5 cols: Live System & Neon DB Diagnostics -->
+        <div class="lg:col-span-5 glass-panel rounded-2xl p-5 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-server text-emerald-500"></i>
+              <span>Live Backend &amp; Neon Postgres Status</span>
+            </h2>
+            <span id="arch-health-pill" class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-300 border border-emerald-400/30 text-[10px] font-bold">Checking...</span>
+          </div>
+
+          <div id="arch-diagnostics-grid" class="grid grid-cols-2 gap-2.5 text-xs">
+            <!-- Populated live by JS -->
+          </div>
+
+          <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3 rounded-xl border space-y-1.5 text-[11px]">
+            <div class="font-bold text-sky-600 dark:text-sky-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-shield-halved text-[10px]"></i> Authentication &amp; Persistence Architecture
+            </div>
+            <ul style="color: var(--text-muted);" class="space-y-1 list-disc list-inside text-[11px]">
+              <li>Neon Lakebase Postgres (pooled runtime + direct DDL URLs)</li>
+              <li>PBKDF2-HMAC-SHA256 salted password hashing (260k iterations)</li>
+              <li>HMAC-SHA256 signed <span class="code-font">HttpOnly</span> session cookies</li>
+              <li>Tables: <span class="code-font">users</span>, <span class="code-font">user_library</span>, <span class="code-font">paper_comments</span></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture & Software Engineering Diagrams Gallery -->
+      <section class="glass-panel rounded-2xl p-5 space-y-3">
+        <div>
+          <h2 class="text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-sitemap text-cyan-500"></i>
+            <span>Engineering &amp; Database Diagrams (Click Any Diagram to Enlarge)</span>
+          </h2>
+          <p style="color: var(--text-muted);" class="text-[11px]">Formal project architecture, DFD, Sequence, ER Schema, LangGraph, and Docker deployment diagrams</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div onclick="openDiagramModal('/diagrams/Fig_4_1_System_Architecture.png', 'Fig 4.1 System Architecture')" class="glass-card cursor-pointer rounded-xl p-3 space-y-2">
+            <img src="/diagrams/Fig_4_1_System_Architecture.png" alt="System Architecture" class="w-full h-44 object-contain rounded-lg bg-white p-1" loading="lazy" />
+            <div class="text-xs font-bold">Fig 4.1 &bull; System Architecture</div>
+          </div>
+          <div onclick="openDiagramModal('/diagrams/Slide_07_LangGraph_Pipeline.png', 'LangGraph 4-Stage Orchestration Pipeline')" class="glass-card cursor-pointer rounded-xl p-3 space-y-2">
+            <img src="/diagrams/Slide_07_LangGraph_Pipeline.png" alt="LangGraph Pipeline" class="w-full h-44 object-contain rounded-lg bg-white p-1" loading="lazy" />
+            <div class="text-xs font-bold">LangGraph Agentic Orchestrator</div>
+          </div>
+          <div onclick="openDiagramModal('/diagrams/Fig_4_3_DFD_Level_1.png', 'Fig 4.3 Data Flow Diagram (Level 1)')" class="glass-card cursor-pointer rounded-xl p-3 space-y-2">
+            <img src="/diagrams/Fig_4_3_DFD_Level_1.png" alt="DFD Level 1" class="w-full h-44 object-contain rounded-lg bg-white p-1" loading="lazy" />
+            <div class="text-xs font-bold">Fig 4.3 &bull; Data Flow Diagram (Level 1)</div>
+          </div>
+          <div onclick="openDiagramModal('/diagrams/Fig_4_4_Sequence_Diagram.png', 'Fig 4.4 End-to-End Sequence Diagram')" class="glass-card cursor-pointer rounded-xl p-3 space-y-2">
+            <img src="/diagrams/Fig_4_4_Sequence_Diagram.png" alt="Sequence Diagram" class="w-full h-44 object-contain rounded-lg bg-white p-1" loading="lazy" />
+            <div class="text-xs font-bold">Fig 4.4 &bull; Recommendation Sequence</div>
+          </div>
+          <div onclick="openDiagramModal('/diagrams/Fig_4_5_ER_Diagram.png', 'Fig 4.5 Database Entity-Relationship Schema')" class="glass-card cursor-pointer rounded-xl p-3 space-y-2">
+            <img src="/diagrams/Fig_4_5_ER_Diagram.png" alt="ER Diagram" class="w-full h-44 object-contain rounded-lg bg-white p-1" loading="lazy" />
+            <div class="text-xs font-bold">Fig 4.5 &bull; Database ER Schema</div>
+          </div>
+          <div onclick="openDiagramModal('/diagrams/Fig_4_2_Docker_Architecture.png', 'Fig 4.2 Containerized Deployment Architecture')" class="glass-card cursor-pointer rounded-xl p-3 space-y-2">
+            <img src="/diagrams/Fig_4_2_Docker_Architecture.png" alt="Docker Architecture" class="w-full h-44 object-contain rounded-lg bg-white p-1" loading="lazy" />
+            <div class="text-xs font-bold">Fig 4.2 &bull; Docker Microservices Stack</div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div><!-- /#architecture-view -->
+
+  <!-- ========================================== -->
+  <!-- PAGE 6: DEDICATED GOOGLE / CLERK LOGIN PAGE -->
+  <!-- ========================================== -->
+  <div id="login-view" class="hidden min-h-screen flex flex-col relative overflow-x-clip">
+    <div class="hero-grid-bg absolute inset-0 pointer-events-none"></div>
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-10 flex-1 w-full relative z-10 flex items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <!-- Left Info Panel (5 cols) -->
+        <div class="lg:col-span-5 space-y-5 text-center lg:text-left">
+          <div style="background: var(--pill-bg); border-color: var(--pill-border);" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-semibold text-sky-600 dark:text-sky-300 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Google OAuth &bull; Clerk &amp; Neon Postgres</span>
+          </div>
+
+          <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+            Sign In With <span class="gradient-text">Google</span>
+          </h1>
+
+          <p style="color: var(--text-muted);" class="text-xs sm:text-sm leading-relaxed">
+            Authenticate securely with your Google account via Clerk. Your verified identity automatically syncs your saved Research Library, reading status notes, and peer paper discussions to Neon Postgres.
+          </p>
+
+          <div class="space-y-2 text-xs text-left">
+            <div style="background: var(--card-bg); border-color: var(--card-border);" class="p-3 rounded-xl border flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0">
+                <i class="fa-brands fa-google text-sm"></i>
+              </div>
+              <div>
+                <div class="font-bold text-xs">1-Click Google OAuth</div>
+                <div style="color: var(--text-muted);" class="text-[11px]">No extra password to remember</div>
+              </div>
+            </div>
+            <div style="background: var(--card-bg); border-color: var(--card-border);" class="p-3 rounded-xl border flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-database text-xs"></i>
+              </div>
+              <div>
+                <div class="font-bold text-xs">Automatic Neon Cloud Sync</div>
+                <div style="color: var(--text-muted);" class="text-[11px]">Preserves bookmarks &amp; reading progress across devices</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 pt-1">
+            <button onclick="navigateTo('overview', { focusAuth: 'login' })" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-main);" class="px-3.5 py-2 rounded-xl border text-xs font-semibold hover:border-sky-400 transition">
+              Use Email/Password Instead
+            </button>
+            <button onclick="navigateTo('workspace')" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-muted);" class="px-3.5 py-2 rounded-xl border text-xs font-semibold hover:border-sky-400 hover:text-sky-500 transition">
+              Continue Without Sign In &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Right Mounted Clerk Sign-In Widget (7 cols) -->
+        <div class="lg:col-span-7 flex flex-col items-center">
+          <div class="glass-panel rounded-2xl p-5 sm:p-6 w-full max-w-md flex flex-col items-center justify-center min-h-[380px] space-y-4">
+            <div id="clerk-callback-status" class="hidden text-center space-y-2 py-8">
+              <i class="fa-solid fa-circle-notch fa-spin text-2xl text-sky-500"></i>
+              <div class="text-sm font-bold">Completing Google Sign-In...</div>
+              <p style="color: var(--text-muted);" class="text-xs">Verifying Clerk session and syncing your Neon Postgres library</p>
+            </div>
+
+            <div id="clerk-signin-mount" class="w-full flex justify-center"></div>
+
+            <div id="clerk-fallback-box" class="hidden w-full text-center space-y-3 py-4">
+              <div class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-500 mx-auto flex items-center justify-center border border-sky-400/25">
+                <i class="fa-solid fa-cloud-arrow-up text-base"></i>
+              </div>
+              <div class="space-y-1">
+                <h3 class="text-sm font-bold">Loading Clerk Google Sign-In...</h3>
+                <p id="clerk-fallback-msg" style="color: var(--text-muted);" class="text-xs">If offline or blocked in your demo room, use Email/Password or Guest mode anytime.</p>
+              </div>
+              <button onclick="startClerkGoogleSignIn()" class="w-full py-2.5 px-3 gradient-btn text-white rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition">
+                <i class="fa-brands fa-google"></i>
+                <span>Retry Google Sign-In</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div><!-- /#login-view -->
+
+  <!-- ========================================== -->
+  <!-- UNIFIED GLOBAL FOOTER                      -->
+  <!-- ========================================== -->
+  <footer id="app-footer" style="border-color: var(--header-border); color: var(--text-muted);" class="border-t py-3 text-center text-[10px] relative z-10 transition-colors">
+    ScholarGraph &bull; SciBERT Embeddings + GraphSAGE Inductive Citation Graph + LangGraph &amp; Google Gemini + Neon Postgres
   </footer>
+
+  <!-- DIAGRAM ZOOM MODAL -->
+  <div id="diagram-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDiagramModal()">
+    <div class="glass-panel max-w-5xl w-full rounded-2xl p-4 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="diagram-modal-title" class="text-sm font-bold">Diagram</h3>
+        <button onclick="closeDiagramModal()" style="color: var(--text-muted);" class="hover:text-rose-500 p-1 transition">
+          <i class="fa-solid fa-xmark text-base"></i>
+        </button>
+      </div>
+      <div class="bg-white rounded-xl p-2 max-h-[78vh] overflow-auto flex items-center justify-center">
+        <img id="diagram-modal-img" src="" alt="Enlarged Diagram" class="max-w-full max-h-[72vh] object-contain" />
+      </div>
+    </div>
+  </div>
 
   <!-- Toast Notification -->
   <div id="toast" style="background: var(--card-bg); border-color: var(--card-border); color: var(--text-main);" class="hidden fixed bottom-5 right-5 z-[70] px-3.5 py-2 rounded-xl border shadow-xl text-xs flex items-center gap-1.5 transition-all duration-200">
@@ -661,15 +1728,30 @@
   <script>
     let currentMode = 'seed';
     let currentAlpha = 0.60;
-    let selectedSeedId = '62ed9bf1d83c8db1f9cbf92ea2f57ea90ef683d9';
-    let selectedSeedTitle = 'How Powerful are Graph Neural Networks?';
+    let selectedSeedId = null;
+    let selectedSeedTitle = '';
     let currentRecommendations = [];
     let lastOrchestration = null;
     let lastSeedPaper = null;
     let evalChart = null;
+    let evalCompChart = null;
+    let evalSweepChart = null;
+    let evalTrainChart = null;
+    let evalSepChart = null;
+    let corpusYearChart = null;
+    let corpusVenueChart = null;
     let lastRanking = null;
+    let lastEvaluationPayload = null;
+    let lastCorpusStats = null;
     let activeGraphSimulation = null;
+    let explorerGraphSimulation = null;
+    let explorerZoomBehavior = null;
+    let explorerCurrentPaperId = null;
+    let explorerSelectedNode = null;
+    let explorerSearchDebounce = null;
     let currentSearchAbort = null;
+    let autocompleteAbort = null;
+    let isSearchSubmitted = false;
     let alphaDebounce = null;
     let searchDebounce = null;
 
@@ -685,6 +1767,558 @@
     let activeAskAIPaperId = null;
     let paperChats = {};      // paperId -> [{role, text}]
     let compareIds = [];      // up to 2 paperIds
+
+    // Landing, Multi-Page Router & Auth State
+    let currentUser = null;
+    let authMode = 'login';
+    let currentPage = 'overview';
+    let workspaceBootstrapped = false;
+    let explorerBootstrapped = false;
+    let clerkAuthConfig = { clerk_enabled: false, publishable_key: null, clerk_fapi: null };
+    let clerkInitPromise = null;
+    let clerkListenerAttached = false;
+    let clerkWidgetMounted = false;
+    let clerkSyncInFlight = false;
+
+    function syncThemeIcons(isDark) {
+      const cls = isDark ? 'fa-solid fa-sun text-amber-400 text-xs' : 'fa-solid fa-moon text-sky-500 text-xs';
+      const icon = document.getElementById('theme-icon');
+      const lIcon = document.getElementById('landing-theme-icon');
+      if (icon) icon.className = cls;
+      if (lIcon) lIcon.className = cls;
+    }
+
+    function updateNavPills(activePage) {
+      const pages = ['overview', 'workspace', 'evaluation', 'explorer', 'architecture'];
+      pages.forEach(p => {
+        const dBtn = document.getElementById(`nav-btn-${p}`);
+        const mBtn = document.getElementById(`mnav-btn-${p}`);
+        if (dBtn) dBtn.classList.toggle('active', p === activePage);
+        if (mBtn) mBtn.classList.toggle('active', p === activePage);
+      });
+    }
+
+    function navigateTo(page, opts = {}) {
+      const validPages = ['overview', 'workspace', 'evaluation', 'explorer', 'architecture', 'login'];
+      const target = validPages.includes(page) ? page : 'overview';
+      currentPage = target;
+
+      const viewMap = {
+        overview: 'landing-view',
+        workspace: 'workspace-view',
+        evaluation: 'evaluation-view',
+        explorer: 'explorer-view',
+        architecture: 'architecture-view',
+        login: 'login-view'
+      };
+
+      Object.entries(viewMap).forEach(([p, elId]) => {
+        const el = document.getElementById(elId);
+        if (el) el.classList.toggle('hidden', p !== target);
+      });
+
+      updateNavPills(target);
+      if (target !== 'login') {
+        sessionStorage.setItem('scholar_active_page', target);
+        sessionStorage.setItem('scholar_active_view', target === 'workspace' ? 'workspace' : target);
+      }
+
+      if (!opts.skipHistory && window.history && window.history.replaceState) {
+        const url = new URL(window.location.href);
+        if (url.pathname === '/sso-callback') url.pathname = '/';
+        url.searchParams.set('page', target);
+        url.searchParams.delete('view');
+        window.history.replaceState({ page: target }, '', url.toString());
+      }
+
+      if (!opts.preserveScroll) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      if (target === 'overview') {
+        updateAuthUI();
+        if (opts.focusAuth === 'login' || opts.focusAuth === 'register') {
+          switchAuthTab(opts.focusAuth);
+          const card = document.getElementById('auth-portal-card');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      } else if (target === 'login') {
+        mountClerkSignInWidget();
+      } else if (target === 'workspace') {
+        if (opts.query) {
+          document.getElementById('search-input').value = opts.query;
+          selectedSeedTitle = opts.query;
+          selectedSeedId = opts.paperId || null;
+          document.getElementById('btn-clear-search').classList.remove('hidden');
+          if (opts.mode) setSearchMode(opts.mode);
+        }
+        if (!workspaceBootstrapped) {
+          workspaceBootstrapped = true;
+          requestAnimationFrame(() => {
+            updateReadingListUI();
+            fetchEvaluation();
+            if (opts.query || document.getElementById('search-input').value.trim()) {
+              executeSearch();
+            } else {
+              renderWorkspaceWelcomeState();
+            }
+          });
+        } else if (opts.query) {
+          requestAnimationFrame(() => executeSearch());
+        }
+      } else if (target === 'evaluation') {
+        loadEvaluationPage();
+      } else if (target === 'explorer') {
+        loadExplorerPage(opts.paperId || null, opts.title || null);
+      } else if (target === 'architecture') {
+        loadArchitectureDiagnostics(false);
+      }
+    }
+
+    function openLibraryView() {
+      navigateTo('workspace', { preserveScroll: true });
+      requestAnimationFrame(() => {
+        document.getElementById('library-panel')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+    }
+
+    function openCurrentSeedInExplorer() {
+      const pid = selectedSeedId || (lastSeedPaper && lastSeedPaper.paperId) || (currentRecommendations[0] && currentRecommendations[0].paperId);
+      const title = selectedSeedTitle || (lastSeedPaper && lastSeedPaper.title) || (currentRecommendations[0] && currentRecommendations[0].title);
+      navigateTo('explorer', { paperId: pid || null, title: title || null });
+    }
+
+    function updateAuthUI() {
+      const landingSlot = document.getElementById('landing-user-badge');
+      const wsSlot = document.getElementById('workspace-user-slot');
+      const loggedPanel = document.getElementById('auth-logged-in-panel');
+      const formsPanel = document.getElementById('auth-forms-panel');
+
+      if (currentUser) {
+        const shortName = sanitizeText((currentUser.full_name || 'Researcher').split(' ')[0]);
+        if (landingSlot) {
+          landingSlot.innerHTML = `<span style="background: var(--pill-bg); border-color: var(--pill-border);" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold text-sky-600 dark:text-sky-300 flex items-center gap-1.5"><i class="fa-solid fa-circle-user"></i>${shortName}</span>`;
+        }
+        if (wsSlot) {
+          wsSlot.innerHTML = `
+            <div style="background: var(--pill-bg); border-color: var(--pill-border);" class="px-2.5 py-1 rounded-lg border text-xs font-semibold flex items-center gap-2 h-8">
+              <span class="text-sky-600 dark:text-sky-300 flex items-center gap-1"><i class="fa-solid fa-circle-user text-[11px]"></i><span class="hidden sm:inline">${shortName}</span></span>
+              <button onclick="handleLogout()" style="color: var(--text-muted);" class="text-[10px] hover:text-rose-500 transition" title="Sign Out">Sign Out</button>
+            </div>
+          `;
+        }
+        if (loggedPanel && formsPanel) {
+          loggedPanel.classList.remove('hidden');
+          formsPanel.classList.add('hidden');
+          const nameEl = document.getElementById('auth-welcome-name');
+          const metaEl = document.getElementById('auth-welcome-meta');
+          if (nameEl) nameEl.innerText = `Welcome back, ${currentUser.full_name}`;
+          if (metaEl) metaEl.innerText = `${currentUser.role} • ${currentUser.email} • ${readingList.length} saved papers`;
+        }
+      } else {
+        if (landingSlot) landingSlot.innerHTML = '';
+        if (wsSlot) {
+          wsSlot.innerHTML = `
+            <button onclick="navigateTo('login')" style="background: var(--pill-bg); border-color: var(--pill-border); color: var(--text-main);" class="px-2.5 py-1 rounded-lg border text-xs font-semibold hover:border-sky-400 hover:text-sky-500 transition flex items-center gap-1.5 h-8">
+              <i class="fa-brands fa-google text-[10px] text-sky-500"></i>
+              <span>Sign In</span>
+            </button>
+          `;
+        }
+        if (loggedPanel && formsPanel) {
+          loggedPanel.classList.add('hidden');
+          formsPanel.classList.remove('hidden');
+        }
+      }
+    }
+
+    // ==========================================
+    // CLERK GOOGLE SIGN-IN & SESSION SYNC (CORE 3 / v6 + UI v1)
+    // ==========================================
+    function injectScriptOnce(src, attrs = {}) {
+      return new Promise((resolve, reject) => {
+        const existing = document.querySelector(`script[src="${src}"]`);
+        if (existing) {
+          if (existing.dataset.loaded === '1') {
+            resolve();
+            return;
+          }
+          existing.addEventListener('load', () => resolve(), { once: true });
+          existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
+          return;
+        }
+        const script = document.createElement('script');
+        script.async = true;
+        script.crossOrigin = 'anonymous';
+        Object.entries(attrs).forEach(([k, v]) => script.setAttribute(k, v));
+        script.src = src;
+        script.onload = () => {
+          script.dataset.loaded = '1';
+          resolve();
+        };
+        script.onerror = () => reject(new Error(`Unable to load Clerk script: ${src}`));
+        document.head.appendChild(script);
+      });
+    }
+
+    async function loadClerkScript(publishableKey, clerkFapi) {
+      await Promise.all([
+        injectScriptOnce(`https://${clerkFapi}/npm/@clerk/ui@1/dist/ui.browser.js`),
+        injectScriptOnce(`https://${clerkFapi}/npm/@clerk/clerk-js@6/dist/clerk.browser.js`, {
+          'data-clerk-publishable-key': publishableKey
+        })
+      ]);
+      return window.Clerk;
+    }
+
+    function ensureClerkLoaded() {
+      if (clerkInitPromise) return clerkInitPromise;
+      clerkInitPromise = (async () => {
+        const res = await fetch('/api/auth/config');
+        if (!res.ok) throw new Error('Auth config endpoint unavailable');
+        clerkAuthConfig = await res.json();
+
+        const ctaWrap = document.getElementById('clerk-google-cta-wrap');
+        if (!clerkAuthConfig.clerk_enabled) {
+          if (ctaWrap) ctaWrap.classList.add('hidden');
+          return null;
+        }
+
+        await loadClerkScript(clerkAuthConfig.publishable_key, clerkAuthConfig.clerk_fapi);
+        if (!window.Clerk) return null;
+
+        await window.Clerk.load({
+          ui: window.__internal_ClerkUICtor ? { ClerkUI: window.__internal_ClerkUICtor } : undefined
+        });
+
+        if (!clerkListenerAttached) {
+          clerkListenerAttached = true;
+          window.Clerk.addListener(({ session }) => {
+            if (session && !currentUser && !clerkSyncInFlight) {
+              syncClerkSessionToBackend(true);
+            }
+          });
+        }
+        return window.Clerk;
+      })().catch((err) => {
+        clerkInitPromise = null;
+        throw err;
+      });
+      return clerkInitPromise;
+    }
+
+    async function syncClerkSessionToBackend(redirectToWorkspace = false) {
+      if (!window.Clerk || !window.Clerk.session || clerkSyncInFlight) return false;
+      clerkSyncInFlight = true;
+      try {
+        const token = await window.Clerk.session.getToken();
+        if (!token) return false;
+        const res = await fetch('/api/auth/clerk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, guest_library: readingList })
+        });
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw new Error(errData.detail || 'Unable to sync Clerk session');
+        }
+        const data = await res.json();
+        currentUser = data.user;
+        if (Array.isArray(data.library)) {
+          readingList = data.library.map(item => ({ ...item, status: item.status || 'to_read', note: item.note || '' }));
+          registerPapers(readingList);
+          localStorage.setItem('scholar_reading_list', JSON.stringify(readingList));
+          updateReadingListUI();
+        }
+        localStorage.setItem('scholar_user_name', currentUser.full_name || '');
+        updateAuthUI();
+        showToast(`Signed in with Google — welcome ${currentUser.full_name}!`);
+        if (redirectToWorkspace || currentPage === 'login') {
+          navigateTo('workspace');
+        }
+        return true;
+      } catch (err) {
+        console.error('Clerk backend exchange failed:', err);
+        return false;
+      } finally {
+        clerkSyncInFlight = false;
+      }
+    }
+
+    function _setGoogleBtnLoading(isLoading, label = 'Continue with Google') {
+      const btn = document.getElementById('btn-overview-google-signin');
+      const logo = document.getElementById('google-btn-logo');
+      const spin = document.getElementById('google-btn-spinner');
+      const lbl = document.getElementById('google-btn-label');
+      if (btn) btn.disabled = isLoading;
+      if (logo) logo.classList.toggle('hidden', isLoading);
+      if (spin) spin.classList.toggle('hidden', !isLoading);
+      if (lbl) lbl.innerText = label;
+    }
+
+    async function startClerkGoogleSignIn() {
+      const errBox = document.getElementById('auth-error-banner');
+      const gStatus = document.getElementById('clerk-google-status');
+      _setGoogleBtnLoading(true, 'Connecting to Google...');
+      try {
+        if (errBox) errBox.classList.add('hidden');
+        if (gStatus) gStatus.classList.add('hidden');
+
+        const clerk = await ensureClerkLoaded();
+        if (!clerk) {
+          throw new Error('Clerk is offline or not configured. Use Email/Password or Continue Without Sign In.');
+        }
+        if (clerk.session) {
+          const ok = await syncClerkSessionToBackend(true);
+          if (ok) return;
+        }
+
+        if (clerk.client && clerk.client.signIn && typeof clerk.client.signIn.authenticateWithRedirect === 'function') {
+          try {
+            await clerk.client.signIn.authenticateWithRedirect({
+              strategy: 'oauth_google',
+              redirectUrl: `${window.location.origin}/sso-callback`,
+              redirectUrlComplete: `${window.location.origin}/?page=workspace`
+            });
+            return;
+          } catch (oauthErr) {
+            const errMsg = String(oauthErr?.errors?.[0]?.longMessage || oauthErr?.errors?.[0]?.message || oauthErr?.message || '');
+            const errCode = String(oauthErr?.errors?.[0]?.code || '');
+            if (errCode.includes('too_many_requests') || errMsg.toLowerCase().includes('too many requests')) {
+              throw new Error('Too many login attempts — wait ~30 seconds and click once, or use Email Sign In below.');
+            }
+            console.warn('Direct OAuth redirect fell back to Clerk Sign-In modal:', oauthErr);
+          }
+        }
+
+        if (typeof clerk.openSignIn === 'function') {
+          const isDark = document.body.classList.contains('dark');
+          clerk.openSignIn({
+            fallbackRedirectUrl: `${window.location.origin}/?page=workspace`,
+            signUpFallbackRedirectUrl: `${window.location.origin}/?page=workspace`,
+            appearance: {
+              variables: {
+                colorPrimary: '#0284c7',
+                colorBackground: isDark ? '#08142a' : '#ffffff',
+                colorText: isDark ? '#f0f9ff' : '#0c1e36',
+                colorTextSecondary: isDark ? '#7dd3fc' : '#526e8c',
+                colorInputBackground: isDark ? '#091934' : '#f8fbff',
+                colorInputText: isDark ? '#f0f9ff' : '#0c1e36',
+                borderRadius: '0.75rem'
+              }
+            }
+          });
+          _setGoogleBtnLoading(false);
+          return;
+        }
+
+        navigateTo('login');
+        _setGoogleBtnLoading(false);
+      } catch (err) {
+        _setGoogleBtnLoading(false);
+        const msg = err.message || 'Unable to open Google sign-in right now.';
+        if (gStatus) {
+          gStatus.innerText = msg;
+          gStatus.classList.remove('hidden');
+        }
+        if (errBox && currentPage === 'overview') {
+          errBox.innerText = msg;
+          errBox.classList.remove('hidden');
+        }
+        showToast(msg);
+      }
+    }
+
+    async function mountClerkSignInWidget(forceRemount = false) {
+      const mountEl = document.getElementById('clerk-signin-mount');
+      const fallbackBox = document.getElementById('clerk-fallback-box');
+      const fallbackMsg = document.getElementById('clerk-fallback-msg');
+      if (!mountEl) return;
+
+      try {
+        const clerk = await ensureClerkLoaded();
+        if (!clerk) {
+          mountEl.innerHTML = '';
+          fallbackBox?.classList.remove('hidden');
+          if (fallbackMsg) fallbackMsg.innerText = 'Clerk keys are not configured or server cannot reach Clerk.';
+          return;
+        }
+        if (clerk.session) {
+          const synced = await syncClerkSessionToBackend(true);
+          if (synced) return;
+        }
+
+        fallbackBox?.classList.add('hidden');
+        if (clerkWidgetMounted && forceRemount && typeof clerk.unmountSignIn === 'function') {
+          clerk.unmountSignIn(mountEl);
+          clerkWidgetMounted = false;
+        }
+        if (!clerkWidgetMounted) {
+          const isDark = document.body.classList.contains('dark');
+          clerk.mountSignIn(mountEl, {
+            fallbackRedirectUrl: `${window.location.origin}/?page=workspace`,
+            signUpFallbackRedirectUrl: `${window.location.origin}/?page=workspace`,
+            appearance: {
+              variables: {
+                colorPrimary: '#0284c7',
+                colorBackground: isDark ? '#08142a' : '#ffffff',
+                colorText: isDark ? '#f0f9ff' : '#0c1e36',
+                colorTextSecondary: isDark ? '#7dd3fc' : '#526e8c',
+                colorInputBackground: isDark ? '#091934' : '#f8fbff',
+                colorInputText: isDark ? '#f0f9ff' : '#0c1e36',
+                borderRadius: '0.75rem'
+              }
+            }
+          });
+          clerkWidgetMounted = true;
+        }
+      } catch (err) {
+        mountEl.innerHTML = '';
+        fallbackBox?.classList.remove('hidden');
+        if (fallbackMsg) fallbackMsg.innerText = err.message || 'Could not reach Clerk (offline). Use Email Login instead.';
+      }
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const tLogin = document.getElementById('auth-tab-login');
+      const tReg = document.getElementById('auth-tab-register');
+      const regFields = document.getElementById('auth-register-fields');
+      const submitLabel = document.getElementById('auth-submit-label');
+      const errBox = document.getElementById('auth-error-banner');
+      if (errBox) errBox.classList.add('hidden');
+
+      if (mode === 'register') {
+        tReg.className = 'py-1.5 rounded-lg bg-sky-500 text-white shadow-sm transition';
+        tReg.style.color = '';
+        tLogin.className = 'py-1.5 rounded-lg hover:text-sky-500 transition';
+        tLogin.style.color = 'var(--text-muted)';
+        regFields.classList.remove('hidden');
+        submitLabel.innerText = 'Create Account & Enter';
+      } else {
+        tLogin.className = 'py-1.5 rounded-lg bg-sky-500 text-white shadow-sm transition';
+        tLogin.style.color = '';
+        tReg.className = 'py-1.5 rounded-lg hover:text-sky-500 transition';
+        tReg.style.color = 'var(--text-muted)';
+        regFields.classList.add('hidden');
+        submitLabel.innerText = 'Sign In & Enter Workspace';
+      }
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      const email = (document.getElementById('auth-email')?.value || '').trim();
+      const password = document.getElementById('auth-password')?.value || '';
+      const fullName = (document.getElementById('auth-fullname')?.value || '').trim();
+      const role = document.getElementById('auth-role')?.value || 'CS Undergraduate';
+      const errBox = document.getElementById('auth-error-banner');
+      const btn = document.getElementById('btn-auth-submit');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+
+      try {
+        const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+        const payload = authMode === 'register'
+          ? { full_name: fullName, email, password, role, guest_library: readingList }
+          : { email, password, guest_library: readingList };
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          if (authMode === 'login' && res.status === 404) {
+            errBox.innerHTML = `
+              <div class="flex flex-col gap-1.5">
+                <span>${sanitizeText(data.detail || 'No account found for this email yet.')}</span>
+                <button type="button" onclick="switchAuthTab('register'); document.getElementById('auth-fullname')?.focus();" class="self-start px-2.5 py-1 rounded-lg bg-sky-500 text-white text-[10px] font-semibold hover:bg-sky-600 transition">
+                  Create Account with ${sanitizeText(email)} &rarr;
+                </button>
+              </div>
+            `;
+            errBox.classList.remove('hidden');
+            return;
+          }
+          throw new Error(data.detail || 'Authentication failed');
+        }
+
+        currentUser = data.user;
+        if (Array.isArray(data.library)) {
+          readingList = data.library.map(item => ({ ...item, status: item.status || 'to_read', note: item.note || '' }));
+          registerPapers(readingList);
+          localStorage.setItem('scholar_reading_list', JSON.stringify(readingList));
+          updateReadingListUI();
+        }
+        localStorage.setItem('scholar_user_name', currentUser.full_name || '');
+        updateAuthUI();
+        showToast(authMode === 'register' ? `Account created — welcome ${currentUser.full_name}!` : `Signed in as ${currentUser.full_name}`);
+        enterWorkspace();
+      } catch (err) {
+        errBox.innerText = err.message || 'Unable to sign in.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+      } catch (e) {}
+      try {
+        if (window.Clerk && window.Clerk.user) {
+          await window.Clerk.signOut();
+        }
+      } catch (e) {}
+      currentUser = null;
+      updateAuthUI();
+      showToast('Signed out');
+    }
+
+    async function checkAuthSession() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          currentUser = data.user;
+          if (Array.isArray(data.library)) {
+            readingList = data.library.map(item => ({ ...item, status: item.status || 'to_read', note: item.note || '' }));
+            registerPapers(readingList);
+            localStorage.setItem('scholar_reading_list', JSON.stringify(readingList));
+            updateReadingListUI();
+          }
+        }
+      } catch (e) {}
+      updateAuthUI();
+    }
+
+    function enterWorkspace(optionalQuery = null, forceMode = null) {
+      navigateTo('workspace', {
+        query: optionalQuery || null,
+        mode: forceMode || null
+      });
+    }
+
+    function showLandingView(focusAuth = null) {
+      navigateTo('overview', { focusAuth });
+    }
+
+    function launchHeroSearch() {
+      const q = (document.getElementById('hero-quick-query')?.value || '').trim();
+      if (!q) {
+        navigateTo('workspace');
+        return;
+      }
+      navigateTo('workspace', { query: q, mode: 'seed' });
+    }
+
+    function launchFromHeroPreset(title) {
+      navigateTo('workspace', { query: title, mode: 'seed' });
+    }
 
     // Safe HTML text escaping
     function sanitizeText(str) {
@@ -707,29 +2341,38 @@
     }
 
     // ==========================================
-    // THEME MANAGEMENT (WHITE NORMAL / DARK MODE)
+    // THEME MANAGEMENT (LIGHT SKY / DARK MODE)
     // ==========================================
+    function applyThemeState(isDark) {
+      document.documentElement.classList.toggle('dark', isDark);
+      document.body.classList.toggle('dark', isDark);
+      updateThemeIcon(isDark);
+    }
+
     function initTheme() {
       const savedTheme = localStorage.getItem('scholar_theme');
-      if (savedTheme === 'dark') {
-        document.body.classList.add('dark');
-        updateThemeIcon(true);
-      } else {
-        document.body.classList.remove('dark');
-        updateThemeIcon(false);
-      }
+      const isDark = savedTheme === 'dark';
+      applyThemeState(isDark);
     }
 
     function toggleTheme() {
-      const isDark = document.body.classList.toggle('dark');
+      const isDark = !document.body.classList.contains('dark');
+      applyThemeState(isDark);
       localStorage.setItem('scholar_theme', isDark ? 'dark' : 'light');
-      updateThemeIcon(isDark);
       if (evalChart && lastRanking) renderEvalChart(lastRanking);
+      if (lastEvaluationPayload && currentPage === 'evaluation') {
+        renderEvaluationCharts(lastEvaluationPayload);
+      }
+      if (lastCorpusStats && currentPage === 'explorer') {
+        renderCorpusCharts(lastCorpusStats);
+      }
+      if (currentPage === 'login' && clerkWidgetMounted) {
+        mountClerkSignInWidget(true);
+      }
     }
 
     function updateThemeIcon(isDark) {
-      const icon = document.getElementById('theme-icon');
-      icon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-xs' : 'fa-solid fa-moon text-sky-500 text-xs';
+      syncThemeIcons(isDark);
     }
 
     function showToast(msg) {
@@ -756,7 +2399,18 @@
       }
     }
 
+    function hideAutocomplete() {
+      isSearchSubmitted = true;
+      clearTimeout(searchDebounce);
+      if (autocompleteAbort) {
+        autocompleteAbort.abort();
+        autocompleteAbort = null;
+      }
+      document.getElementById('autocomplete-dropdown')?.classList.add('hidden');
+    }
+
     function setQueryPreset(title) {
+      hideAutocomplete();
       document.getElementById('search-input').value = title;
       selectedSeedTitle = title;
       selectedSeedId = null;
@@ -765,9 +2419,9 @@
     }
 
     function clearSearchInput() {
+      hideAutocomplete();
       document.getElementById('search-input').value = '';
       document.getElementById('btn-clear-search').classList.add('hidden');
-      document.getElementById('autocomplete-dropdown').classList.add('hidden');
     }
 
     function clearSeedPaper() {
@@ -796,14 +2450,14 @@
       currentAlpha = parseFloat(val);
       document.getElementById('alpha-val').innerText = currentAlpha.toFixed(2);
       clearTimeout(alphaDebounce);
-      alphaDebounce = setTimeout(() => { executeSearch(); }, 350);
+      alphaDebounce = setTimeout(() => { executeSearch(true); }, 350);
     }
 
     function handleAlphaChange(val) {
       clearTimeout(alphaDebounce);
       currentAlpha = parseFloat(val);
       document.getElementById('alpha-val').innerText = currentAlpha.toFixed(2);
-      executeSearch();
+      executeSearch(true);
     }
 
     function setAlphaPreset(val) {
@@ -811,11 +2465,12 @@
       document.getElementById('alpha-slider').value = val;
       currentAlpha = val;
       document.getElementById('alpha-val').innerText = currentAlpha.toFixed(2);
-      executeSearch();
+      executeSearch(true);
     }
 
-    // Autocomplete with 300ms Debounce
+    // Autocomplete with 300ms Debounce + Race/Submit Guard
     function handleSearchInput(val) {
+      isSearchSubmitted = false;
       const clearBtn = document.getElementById('btn-clear-search');
       clearBtn.classList.toggle('hidden', !val.trim());
 
@@ -823,20 +2478,41 @@
         selectedSeedId = null;
       }
       clearTimeout(searchDebounce);
+      if (autocompleteAbort) {
+        autocompleteAbort.abort();
+        autocompleteAbort = null;
+      }
       if (val.trim().length < 2) {
         document.getElementById('autocomplete-dropdown').classList.add('hidden');
         return;
       }
       searchDebounce = setTimeout(async () => {
+        if (isSearchSubmitted) return;
+        autocompleteAbort = new AbortController();
         try {
-          const res = await fetch(`/api/search?q=${encodeURIComponent(val)}&limit=6`);
+          const res = await fetch(`/api/search?q=${encodeURIComponent(val)}&limit=6`, {
+            signal: autocompleteAbort.signal
+          });
           const data = await res.json();
+          if (isSearchSubmitted) return;
           renderAutocomplete(data.results || []);
         } catch (e) {
-          console.error(e);
+          if (e.name !== 'AbortError') console.error(e);
         }
       }, 300);
     }
+
+    document.addEventListener('click', (event) => {
+      const wsBox = document.getElementById('workspace-search-box');
+      if (wsBox && !wsBox.contains(event.target)) {
+        document.getElementById('autocomplete-dropdown')?.classList.add('hidden');
+      }
+      const expInput = document.getElementById('explorer-search-input');
+      const expDd = document.getElementById('explorer-autocomplete');
+      if (expInput && expDd && !expInput.contains(event.target) && !expDd.contains(event.target)) {
+        expDd.classList.add('hidden');
+      }
+    });
 
     function renderAutocomplete(papers) {
       const drop = document.getElementById('autocomplete-dropdown');
@@ -899,6 +2575,32 @@
 
     function saveReadingList() {
       localStorage.setItem('scholar_reading_list', JSON.stringify(readingList));
+      updateAuthUI();
+    }
+
+    async function syncUpsertLibraryItem(item) {
+      if (!currentUser || !item || !item.paperId) return;
+      try {
+        await fetch(`/api/user/library/${encodeURIComponent(item.paperId)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(item)
+        });
+      } catch (e) { console.error(e); }
+    }
+
+    async function syncDeleteLibraryItem(paperId) {
+      if (!currentUser || !paperId) return;
+      try {
+        await fetch(`/api/user/library/${encodeURIComponent(paperId)}`, { method: 'DELETE' });
+      } catch (e) { console.error(e); }
+    }
+
+    async function syncClearLibrary() {
+      if (!currentUser) return;
+      try {
+        await fetch('/api/user/library', { method: 'DELETE' });
+      } catch (e) { console.error(e); }
     }
 
     function setLibraryFilter(filterKey) {
@@ -922,6 +2624,7 @@
       if (idx >= 0) {
         readingList[idx].status = newStatus;
         saveReadingList();
+        syncUpsertLibraryItem(readingList[idx]);
         updateReadingListUI();
         showToast(`Status updated: ${STATUS_STYLES[newStatus]?.label || newStatus}`);
       }
@@ -943,6 +2646,7 @@
       if (idx >= 0) {
         readingList[idx].note = area.value.trim();
         saveReadingList();
+        syncUpsertLibraryItem(readingList[idx]);
         openNoteEditorId = null;
         updateReadingListUI();
         showToast('Private note saved');
@@ -1046,9 +2750,10 @@
       const existingIdx = readingList.findIndex(item => item.paperId === paperId);
       if (existingIdx >= 0) {
         readingList.splice(existingIdx, 1);
+        syncDeleteLibraryItem(paperId);
         showToast('Removed from Library');
       } else {
-        readingList.push({
+        const entry = {
           paperId: p.paperId,
           title: p.title,
           year: p.year || 0,
@@ -1058,7 +2763,9 @@
           abstract: p.abstract || '',
           status: 'to_read',
           note: ''
-        });
+        };
+        readingList.push(entry);
+        syncUpsertLibraryItem(entry);
         showToast('Saved to Library');
       }
       saveReadingList();
@@ -1071,6 +2778,7 @@
     function removeBookmark(paperId) {
       readingList = readingList.filter(p => p.paperId !== paperId);
       saveReadingList();
+      syncDeleteLibraryItem(paperId);
       updateReadingListUI();
       showToast('Removed from Library');
       if (currentRecommendations.length) {
@@ -1082,6 +2790,7 @@
       if (!confirm('Clear all papers from your reading list?')) return;
       readingList = [];
       saveReadingList();
+      syncClearLibrary();
       updateReadingListUI();
       showToast('Library cleared');
       if (currentRecommendations.length) {
@@ -1161,12 +2870,48 @@
       }
     }
 
+    function renderWorkspaceWelcomeState() {
+      const container = document.getElementById('results-container');
+      const countBadge = document.getElementById('results-count');
+      if (countBadge) countBadge.innerText = '0 papers';
+      document.getElementById('seed-paper-banner')?.classList.add('hidden');
+      document.getElementById('gemini-advisor-box')?.classList.add('hidden');
+      document.getElementById('agent-trace-banner')?.classList.add('hidden');
+      if (typeof renderD3Graph === 'function') {
+        renderD3Graph({ nodes: [], links: [] });
+      }
+      if (!container) return;
+      container.innerHTML = `
+        <div class="glass-panel rounded-2xl p-6 text-center space-y-3">
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/15 text-sky-500 mx-auto flex items-center justify-center border border-sky-400/25">
+            <i class="fa-solid fa-magnifying-glass text-base"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-sm font-bold">Ready to Discover Research Papers</h3>
+            <p style="color: var(--text-muted);" class="text-xs max-w-md mx-auto">
+              Type any paper title or research topic above, pick one of the popular quick chips, or click <strong>Personalize</strong> in My Research Library.
+            </p>
+          </div>
+        </div>
+      `;
+    }
+
     // Main Recommendation Call with AbortController
-    async function executeSearch() {
+    async function executeSearch(triggeredBySlider = false) {
+      hideAutocomplete();
       const queryText = document.getElementById('search-input').value.trim();
       const container = document.getElementById('results-container');
       const spinner = document.getElementById('loading-spinner');
       const btn = document.getElementById('btn-recommend');
+
+      if (!queryText) {
+        if (!triggeredBySlider) {
+          showToast('Enter a paper title or research topic first.');
+          document.getElementById('search-input')?.focus();
+        }
+        renderWorkspaceWelcomeState();
+        return;
+      }
 
       if (currentSearchAbort) {
         currentSearchAbort.abort();
@@ -1325,9 +3070,10 @@
       const compareSet = new Set(compareIds);
 
       container.innerHTML = recs.map(r => {
-        const hybridPct = Math.round(r.hybrid_score * 100);
-        const semPct = Math.round(r.semantic_score * 100);
-        const graphPct = Math.round(r.graph_score * 100);
+        const clampPct = (v) => Math.min(100, Math.max(0, Math.round((v || 0) * 100)));
+        const hybridPct = clampPct(r.hybrid_score);
+        const semPct = clampPct(r.semantic_score);
+        const graphPct = clampPct(r.graph_score);
         const isSaved = bookmarkedIds.has(r.paperId);
         const isCompared = compareSet.has(r.paperId);
         const discCount = paperDiscussionCounts[r.paperId] || 0;
@@ -1571,16 +3317,30 @@
 
           <!-- Post Comment Form -->
           <div style="border-color: var(--card-border);" class="pt-2 border-t space-y-1.5">
-            <div class="flex flex-col sm:flex-row gap-1.5">
-              <input id="comment-author-${containerId}" type="text" value="${sanitizeText(savedAuthor)}" placeholder="Your Name (e.g. Shubham)" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="sm:w-36 px-2.5 py-1 rounded-lg border text-[10px] focus:outline-none focus:ring-1 focus:ring-sky-400" />
-              <select id="comment-role-${containerId}" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="sm:w-32 px-2 py-1 rounded-lg border text-[10px] focus:outline-none">
-                <option value="CS Undergraduate">CS Student</option>
-                <option value="Faculty Reviewer">Faculty Reviewer</option>
-                <option value="Research Intern">Researcher</option>
-              </select>
-              <input id="comment-input-${containerId}" type="text" onkeydown="if(event.key==='Enter') submitPaperComment('${paperId}', '${containerId}')" placeholder="Ask a question or post a study insight..." style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="flex-1 px-2.5 py-1 rounded-lg border text-[10px] focus:outline-none focus:ring-1 focus:ring-sky-400" />
-              <button onclick="submitPaperComment('${paperId}', '${containerId}')" class="px-3 py-1 gradient-btn text-white rounded-lg text-[10px] font-semibold shrink-0 transition">Post</button>
-            </div>
+            ${currentUser ? `
+              <div class="flex items-center gap-2 text-[10px]">
+                <span class="px-2 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-300 border border-sky-400/25 font-semibold flex items-center gap-1">
+                  <i class="fa-solid fa-circle-check text-[9px]"></i> Posting as ${sanitizeText(currentUser.full_name)} (${sanitizeText(currentUser.role)})
+                </span>
+              </div>
+              <div class="flex gap-1.5">
+                <input id="comment-author-${containerId}" type="hidden" value="${sanitizeText(currentUser.full_name)}" />
+                <input id="comment-role-${containerId}" type="hidden" value="${sanitizeText(currentUser.role)}" />
+                <input id="comment-input-${containerId}" type="text" onkeydown="if(event.key==='Enter') submitPaperComment('${paperId}', '${containerId}')" placeholder="Ask a question or post a study insight..." style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="flex-1 px-2.5 py-1 rounded-lg border text-[10px] focus:outline-none focus:ring-1 focus:ring-sky-400" />
+                <button onclick="submitPaperComment('${paperId}', '${containerId}')" class="px-3 py-1 gradient-btn text-white rounded-lg text-[10px] font-semibold shrink-0 transition">Post</button>
+              </div>
+            ` : `
+              <div class="flex flex-col sm:flex-row gap-1.5">
+                <input id="comment-author-${containerId}" type="text" value="${sanitizeText(savedAuthor)}" placeholder="Your Name (e.g. Shubham)" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="sm:w-36 px-2.5 py-1 rounded-lg border text-[10px] focus:outline-none focus:ring-1 focus:ring-sky-400" />
+                <select id="comment-role-${containerId}" style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="sm:w-32 px-2 py-1 rounded-lg border text-[10px] focus:outline-none">
+                  <option value="CS Undergraduate">CS Student</option>
+                  <option value="Faculty Reviewer">Faculty Reviewer</option>
+                  <option value="Research Intern">Researcher</option>
+                </select>
+                <input id="comment-input-${containerId}" type="text" onkeydown="if(event.key==='Enter') submitPaperComment('${paperId}', '${containerId}')" placeholder="Ask a question or post a study insight..." style="background: var(--input-bg); border-color: var(--input-border); color: var(--text-main);" class="flex-1 px-2.5 py-1 rounded-lg border text-[10px] focus:outline-none focus:ring-1 focus:ring-sky-400" />
+                <button onclick="submitPaperComment('${paperId}', '${containerId}')" class="px-3 py-1 gradient-btn text-white rounded-lg text-[10px] font-semibold shrink-0 transition">Post</button>
+              </div>
+            `}
           </div>
         </div>
       `;
@@ -2020,11 +3780,12 @@
         closeCitationModal();
         closeComparisonModal();
         closeAskAIDrawer();
+        closeDiagramModal();
       }
     });
 
     // ==========================================
-    // D3 FORCE-DIRECTED CITATION SUBGRAPH (FAST)
+    // D3 FORCE-DIRECTED CITATION SUBGRAPH (HIGH-CONTRAST LIGHT/DARK)
     // ==========================================
     async function fetchSubgraph(paperId, title) {
       try {
@@ -2039,121 +3800,160 @@
       }
     }
 
-    function renderD3Graph(graphData) {
-      if (activeGraphSimulation) {
-        activeGraphSimulation.stop();
-        activeGraphSimulation = null;
+    function renderD3Graph(graphData, opts = {}) {
+      const svgSelector = opts.svgSelector || '#citation-graph-svg';
+      const containerId = opts.containerId || 'graph-canvas-container';
+      const isExplorer = !!opts.isExplorer;
+
+      if (isExplorer) {
+        if (explorerGraphSimulation) {
+          explorerGraphSimulation.stop();
+          explorerGraphSimulation = null;
+        }
+      } else {
+        if (activeGraphSimulation) {
+          activeGraphSimulation.stop();
+          activeGraphSimulation = null;
+        }
       }
 
-      const svg = d3.select("#citation-graph-svg");
-      svg.selectAll("*").remove();
+      const svg = d3.select(svgSelector);
+      svg.selectAll('*').remove();
 
-      const container = document.getElementById("graph-canvas-container");
-      const width = container.clientWidth || 360;
-      const height = container.clientHeight || 270;
+      const container = document.getElementById(containerId);
+      const width = container?.clientWidth || (isExplorer ? 760 : 360);
+      const height = container?.clientHeight || (isExplorer ? 460 : 270);
 
       if (!graphData.nodes || !graphData.nodes.length) {
-        svg.append("text")
-          .attr("x", width / 2)
-          .attr("y", height / 2)
-          .attr("text-anchor", "middle")
-          .attr("fill", "#64748b")
-          .attr("font-size", "11px")
-          .text("No citation connections found.");
+        svg.append('text')
+          .attr('x', width / 2)
+          .attr('y', height / 2)
+          .attr('text-anchor', 'middle')
+          .attr('class', 'graph-node-label')
+          .attr('font-size', isExplorer ? '13px' : '11px')
+          .text('No citation connections found for this paper.');
         return;
       }
 
-      const g = svg.append("g");
+      const g = svg.append('g');
       const zoom = d3.zoom()
-        .scaleExtent([0.6, 2.5])
-        .on("zoom", (event) => {
-          g.attr("transform", event.transform);
+        .scaleExtent([0.45, 3.2])
+        .on('zoom', (event) => {
+          g.attr('transform', event.transform);
         });
       svg.call(zoom);
+      if (isExplorer) {
+        explorerZoomBehavior = zoom;
+      }
 
-      activeGraphSimulation = d3.forceSimulation(graphData.nodes)
-        .force("link", d3.forceLink(graphData.links).id(d => d.id).distance(60))
-        .force("charge", d3.forceManyBody().strength(-120))
-        .force("center", d3.forceCenter(width / 2, height / 2))
-        .alphaDecay(0.08);
+      const sim = d3.forceSimulation(graphData.nodes)
+        .force('link', d3.forceLink(graphData.links).id(d => d.id).distance(isExplorer ? 115 : 74))
+        .force('charge', d3.forceManyBody().strength(isExplorer ? -280 : -165))
+        .force('collide', d3.forceCollide().radius(d => (d.group === 'seed' ? (isExplorer ? 34 : 26) : (isExplorer ? 26 : 20))))
+        .force('center', d3.forceCenter(width / 2, height / 2))
+        .alphaDecay(0.06);
 
-      const link = g.append("g")
-        .selectAll("line")
+      if (isExplorer) {
+        explorerGraphSimulation = sim;
+      } else {
+        activeGraphSimulation = sim;
+      }
+
+      const link = g.append('g')
+        .selectAll('line')
         .data(graphData.links)
-        .join("line")
-        .attr("stroke", "rgba(56, 189, 248, 0.45)")
-        .attr("stroke-width", 1.5);
+        .join('line')
+        .attr('class', d => d.direction === 'cited_by' ? 'graph-link-line graph-link-line--cited-by' : 'graph-link-line');
 
-      const node = g.append("g")
-        .selectAll("g")
+      const node = g.append('g')
+        .selectAll('g')
         .data(graphData.nodes)
-        .join("g")
+        .join('g')
         .call(d3.drag()
-          .on("start", (event, d) => { if (!event.active) activeGraphSimulation.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
-          .on("drag", (event, d) => { d.fx = event.x; d.fy = event.y; })
-          .on("end", (event, d) => { if (!event.active) activeGraphSimulation.alphaTarget(0); d.fx = null; d.fy = null; })
+          .on('start', (event, d) => { if (!event.active) sim.alphaTarget(0.3).restart(); d.fx = d.x; d.fy = d.y; })
+          .on('drag', (event, d) => { d.fx = event.x; d.fy = event.y; })
+          .on('end', (event, d) => { if (!event.active) sim.alphaTarget(0); d.fx = null; d.fy = null; })
         );
 
-      node.append("circle")
-        .attr("r", d => d.group === 'seed' ? 10 : 6)
-        .attr("fill", d => d.group === 'seed' ? '#0ea5e9' : '#38bdf8')
-        .attr("stroke", "#ffffff")
-        .attr("stroke-width", 1.5)
-        .attr("cursor", "pointer")
-        .on("click", (event, d) => {
-          selectAutocomplete(d.id, d.label);
+      node.append('circle')
+        .attr('r', d => d.group === 'seed' ? (isExplorer ? 13 : 10) : (isExplorer ? 8 : 6.5))
+        .attr('fill', d => {
+          if (d.group === 'seed') return '#0284c7';
+          return d.direction === 'cited_by' ? '#10b981' : '#0ea5e9';
+        })
+        .attr('stroke', '#ffffff')
+        .attr('stroke-width', d => d.group === 'seed' ? 2.4 : 1.7)
+        .attr('cursor', 'pointer')
+        .on('click', (event, d) => {
+          if (opts.onNodeClick) {
+            opts.onNodeClick(d);
+          } else {
+            selectAutocomplete(d.id, d.full_title || d.label);
+          }
         });
 
-      node.append("text")
-        .text(d => d.label && d.label.length > 20 ? d.label.slice(0, 18) + '...' : d.label)
-        .attr("x", 10)
-        .attr("y", 3)
-        .attr("fill", document.body.classList.contains('dark') ? "#e0f2fe" : "#0c1e36")
-        .attr("font-size", "9px")
-        .attr("font-family", "Inter, sans-serif")
-        .attr("pointer-events", "none");
+      const maxLabelLen = isExplorer ? 30 : 22;
+      node.append('text')
+        .text(d => {
+          const raw = d.label || d.full_title || '';
+          return raw.length > maxLabelLen ? raw.slice(0, maxLabelLen - 2) + '...' : raw;
+        })
+        .attr('x', d => d.group === 'seed' ? (isExplorer ? 16 : 13) : (isExplorer ? 11 : 9.5))
+        .attr('y', 3.5)
+        .attr('font-size', d => d.group === 'seed' ? (isExplorer ? '12px' : '10.5px') : (isExplorer ? '11px' : '10px'))
+        .attr('class', d => d.group === 'seed' ? 'graph-node-label graph-node-label--seed' : 'graph-node-label');
 
-      activeGraphSimulation.on("tick", () => {
+      node.append('title')
+        .text(d => `${d.full_title || d.label || 'Paper'}\nCitations: ${(d.citationCount || 0).toLocaleString()}`);
+
+      sim.on('tick', () => {
         link
-          .attr("x1", d => d.source.x)
-          .attr("y1", d => d.source.y)
-          .attr("x2", d => d.target.x)
-          .attr("y2", d => d.target.y);
+          .attr('x1', d => d.source.x)
+          .attr('y1', d => d.source.y)
+          .attr('x2', d => d.target.x)
+          .attr('y2', d => d.target.y);
 
         node
-          .attr("transform", d => `translate(${d.x},${d.y})`);
+          .attr('transform', d => `translate(${d.x},${d.y})`);
       });
     }
 
     // ==========================================
-    // MODEL EVALUATION DATA & CHART
+    // MODEL EVALUATION DATA & DEDICATED PAGE
     // ==========================================
     async function fetchEvaluation() {
       try {
         const res = await fetch('/api/evaluation');
         const data = await res.json();
+        lastEvaluationPayload = data;
         const ranking = data.ranking_benchmark?.results || {};
         lastRanking = ranking;
-        
+
         const tbody = document.getElementById('eval-table-body');
-        tbody.innerHTML = Object.entries(ranking).map(([method, metrics]) => `
-          <tr class="hover:bg-sky-500/10 transition">
-            <td class="px-2 py-1.5 font-medium">${sanitizeText(method)}</td>
-            <td class="px-2 py-1.5 text-right font-mono text-sky-600 dark:text-sky-400 font-bold">${metrics.MRR.toFixed(4)}</td>
-            <td style="color: var(--text-muted);" class="px-2 py-1.5 text-right font-mono">${metrics["Hits@5"]}%</td>
-            <td style="color: var(--text-muted);" class="px-2 py-1.5 text-right font-mono">${metrics["Hits@10"]}%</td>
-            <td style="color: var(--text-muted);" class="px-2 py-1.5 text-right font-mono">${metrics["Hits@20"]}%</td>
-          </tr>
-        `).join('');
+        if (tbody) {
+          tbody.innerHTML = Object.entries(ranking).map(([method, metrics]) => `
+            <tr class="hover:bg-sky-500/10 transition">
+              <td class="px-2 py-1.5 font-medium">${sanitizeText(method)}</td>
+              <td class="px-2 py-1.5 text-right font-mono text-sky-600 dark:text-sky-400 font-bold">${metrics.MRR.toFixed(4)}</td>
+              <td style="color: var(--text-muted);" class="px-2 py-1.5 text-right font-mono">${metrics["Hits@5"]}%</td>
+              <td style="color: var(--text-muted);" class="px-2 py-1.5 text-right font-mono">${metrics["Hits@10"]}%</td>
+              <td style="color: var(--text-muted);" class="px-2 py-1.5 text-right font-mono">${metrics["Hits@20"]}%</td>
+            </tr>
+          `).join('');
+        }
 
         renderEvalChart(ranking);
+        return data;
       } catch (e) {
         console.error(e);
+        return null;
       }
     }
 
     function renderEvalChart(ranking) {
-      const ctx = document.getElementById('evalChart').getContext('2d');
+      const canvas = document.getElementById('evalChart');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
       if (evalChart) evalChart.destroy();
 
       const labels = ['Hits@5', 'Hits@10', 'Hits@20'];
@@ -2181,17 +3981,17 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { labels: { color: isDark ? '#bae6fd' : '#526e8c', font: { size: 9 } } }
+            legend: { labels: { color: isDark ? '#bae6fd' : '#334155', font: { size: 9 } } }
           },
           scales: {
             y: {
               beginAtZero: true,
               max: 100,
-              ticks: { color: isDark ? '#7dd3fc' : '#526e8c', callback: val => val + '%', font: { size: 9 } },
-              grid: { color: isDark ? 'rgba(56,189,248,0.08)' : 'rgba(14,165,233,0.06)' }
+              ticks: { color: isDark ? '#7dd3fc' : '#475569', callback: val => val + '%', font: { size: 9 } },
+              grid: { color: isDark ? 'rgba(56,189,248,0.08)' : 'rgba(14,165,233,0.08)' }
             },
             x: {
-              ticks: { color: isDark ? '#bae6fd' : '#526e8c', font: { size: 9 } },
+              ticks: { color: isDark ? '#bae6fd' : '#334155', font: { size: 9 } },
               grid: { display: false }
             }
           }
@@ -2199,14 +3999,560 @@
       });
     }
 
+    async function loadEvaluationPage() {
+      const data = lastEvaluationPayload || await fetchEvaluation();
+      if (!data) return;
+
+      const gs = data.graphsage_link_prediction || {};
+      const ranking = data.ranking_benchmark?.results || {};
+      const ablation = data.alpha_ablation || {};
+
+      // KPI Cards
+      if (gs.test_auc !== undefined) {
+        document.getElementById('eval-kpi-auc').innerText = `${(gs.test_auc * 100).toFixed(2)}%`;
+        document.getElementById('eval-kpi-ap').innerText = `Average Precision: ${(gs.test_ap * 100).toFixed(2)}%`;
+      }
+      if (gs.test_pos_sim !== undefined && gs.test_neg_sim !== undefined) {
+        const margin = gs.test_pos_sim - gs.test_neg_sim;
+        document.getElementById('eval-kpi-margin').innerText = `+${margin.toFixed(4)}`;
+        document.getElementById('eval-kpi-posneg').innerText = `${gs.test_pos_sim.toFixed(4)} pos vs ${gs.test_neg_sim.toFixed(4)} neg`;
+      }
+      if (gs.train_pairs) {
+        document.getElementById('eval-kpi-splits').innerText = `${gs.train_pairs.toLocaleString()} / ${gs.val_pairs.toLocaleString()} / ${gs.test_pairs.toLocaleString()}`;
+      }
+
+      const hybrid = ranking['Hybrid Recommender (alpha=0.60)'];
+      if (hybrid) {
+        document.getElementById('eval-kpi-mrr').innerText = hybrid.MRR.toFixed(4);
+        document.getElementById('eval-kpi-hits10').innerText = `${hybrid['Hits@10'].toFixed(2)}%`;
+        document.getElementById('eval-kpi-hits20').innerText = `Hits@20: ${hybrid['Hits@20']}% • Hits@5: ${hybrid['Hits@5']}%`;
+      }
+
+      // Full Ranking Table
+      const fullBody = document.getElementById('eval-full-table-body');
+      if (fullBody) {
+        fullBody.innerHTML = Object.entries(ranking).map(([method, m]) => `
+          <tr class="hover:bg-sky-500/10 transition">
+            <td class="px-3 py-2 font-semibold">${sanitizeText(method)}</td>
+            <td class="px-3 py-2 text-right font-mono font-bold text-sky-600 dark:text-sky-400">${m.MRR.toFixed(4)}</td>
+            <td style="color: var(--text-muted);" class="px-3 py-2 text-right font-mono">${m['Hits@5']}%</td>
+            <td style="color: var(--text-muted);" class="px-3 py-2 text-right font-mono">${m['Hits@10']}%</td>
+            <td style="color: var(--text-muted);" class="px-3 py-2 text-right font-mono">${m['Hits@20']}%</td>
+          </tr>
+        `).join('');
+      }
+
+      // Case Study Table
+      const caseBody = document.getElementById('eval-case-study-body');
+      if (caseBody && Array.isArray(ablation.case_study_top5)) {
+        caseBody.innerHTML = ablation.case_study_top5.map(item => `
+          <tr class="hover:bg-sky-500/10 transition">
+            <td class="px-3 py-2 font-mono font-bold text-sky-600 dark:text-sky-400">#${item.rank}</td>
+            <td class="px-3 py-2">
+              <div class="font-semibold">${sanitizeText(item.title)}</div>
+              <div style="color: var(--text-muted);" class="text-[10px]">${sanitizeText(item.explanation)}</div>
+            </td>
+            <td style="color: var(--text-muted);" class="px-3 py-2 text-[11px]">${sanitizeText(item.venue || '')} (${item.year || 'N/A'})</td>
+            <td style="color: var(--text-muted);" class="px-3 py-2 text-right font-mono">${(item.citationCount || 0).toLocaleString()}</td>
+            <td class="px-3 py-2 text-right font-mono text-sky-600 dark:text-sky-300">${(item.semantic_score * 100).toFixed(1)}%</td>
+            <td class="px-3 py-2 text-right font-mono text-cyan-600 dark:text-cyan-300">${(item.graph_score * 100).toFixed(1)}%</td>
+            <td class="px-3 py-2 text-right font-mono font-bold text-emerald-600 dark:text-emerald-400">${Math.min(100, item.hybrid_score * 100).toFixed(1)}%</td>
+          </tr>
+        `).join('');
+      }
+
+      updateEvalAlphaInspector(document.getElementById('eval-alpha-scrubber')?.value || 6);
+      renderEvaluationCharts(data);
+    }
+
+    function updateEvalAlphaInspector(idxVal) {
+      const sweep = lastEvaluationPayload?.alpha_ablation?.alpha_sweep || [];
+      const row = sweep[Number(idxVal)];
+      if (!row) return;
+      document.getElementById('eval-alpha-pill').innerHTML = `&alpha; = ${row.alpha.toFixed(1)}`;
+      const readout = document.getElementById('eval-alpha-readout');
+      if (readout) {
+        readout.innerHTML = `
+          <div style="background: var(--card-bg); border-color: var(--card-border);" class="p-2 rounded-lg border">
+            <div style="color: var(--text-muted);" class="text-[9px] uppercase font-semibold">MRR</div>
+            <div class="text-xs font-black text-sky-600 dark:text-sky-400 font-mono">${row.MRR.toFixed(4)}</div>
+          </div>
+          <div style="background: var(--card-bg); border-color: var(--card-border);" class="p-2 rounded-lg border">
+            <div style="color: var(--text-muted);" class="text-[9px] uppercase font-semibold">Hits@5</div>
+            <div class="text-xs font-black text-cyan-600 dark:text-cyan-400 font-mono">${row['Hits@5']}%</div>
+          </div>
+          <div style="background: var(--card-bg); border-color: var(--card-border);" class="p-2 rounded-lg border">
+            <div style="color: var(--text-muted);" class="text-[9px] uppercase font-semibold">Hits@10</div>
+            <div class="text-xs font-black text-blue-600 dark:text-blue-400 font-mono">${row['Hits@10']}%</div>
+          </div>
+          <div style="background: var(--card-bg); border-color: var(--card-border);" class="p-2 rounded-lg border">
+            <div style="color: var(--text-muted);" class="text-[9px] uppercase font-semibold">Hits@20</div>
+            <div class="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono">${row['Hits@20']}%</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderEvaluationCharts(data) {
+      const isDark = document.body.classList.contains('dark');
+      const tickColor = isDark ? '#bae6fd' : '#334155';
+      const gridColor = isDark ? 'rgba(56,189,248,0.10)' : 'rgba(14,165,233,0.10)';
+
+      // 1. Comparison Bar Chart
+      const ranking = data.ranking_benchmark?.results || {};
+      const compEl = document.getElementById('evalPageComparisonChart');
+      if (compEl && Object.keys(ranking).length) {
+        if (evalCompChart) evalCompChart.destroy();
+        const methods = Object.keys(ranking);
+        const colors = ['rgba(56, 189, 248, 0.85)', 'rgba(16, 185, 129, 0.85)', 'rgba(2, 132, 199, 0.90)'];
+        evalCompChart = new Chart(compEl.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['MRR (x100)', 'Hits@5 (%)', 'Hits@10 (%)', 'Hits@20 (%)'],
+            datasets: methods.map((m, i) => ({
+              label: m,
+              data: [
+                Number((ranking[m].MRR * 100).toFixed(2)),
+                ranking[m]['Hits@5'],
+                ranking[m]['Hits@10'],
+                ranking[m]['Hits@20']
+              ],
+              backgroundColor: colors[i % colors.length],
+              borderRadius: 6
+            }))
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tickColor, font: { size: 10 } } } },
+            scales: {
+              y: { beginAtZero: true, max: 105, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } },
+              x: { ticks: { color: tickColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 2. Alpha Sweep Chart
+      const sweep = data.alpha_ablation?.alpha_sweep || [];
+      const sweepEl = document.getElementById('evalAlphaSweepChart');
+      if (sweepEl && sweep.length) {
+        if (evalSweepChart) evalSweepChart.destroy();
+        evalSweepChart = new Chart(sweepEl.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: sweep.map(r => `α=${r.alpha.toFixed(1)}`),
+            datasets: [
+              { label: 'Hits@20 (%)', data: sweep.map(r => r['Hits@20']), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', tension: 0.3, borderWidth: 2 },
+              { label: 'Hits@10 (%)', data: sweep.map(r => r['Hits@10']), borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.12)', tension: 0.3, borderWidth: 2.5 },
+              { label: 'Hits@5 (%)', data: sweep.map(r => r['Hits@5']), borderColor: '#06b6d4', backgroundColor: 'rgba(6,182,212,0.10)', tension: 0.3, borderWidth: 2 },
+              { label: 'MRR (x100)', data: sweep.map(r => Number((r.MRR * 100).toFixed(1))), borderColor: '#6366f1', borderDash: [5, 4], tension: 0.3, borderWidth: 2 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tickColor, font: { size: 10 } } } },
+            scales: {
+              y: { beginAtZero: true, max: 105, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } },
+              x: { ticks: { color: tickColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 3. GraphSAGE 12-Epoch Convergence Chart
+      const history = data.graphsage_link_prediction?.history || [];
+      const trainEl = document.getElementById('evalTrainingChart');
+      if (trainEl && history.length) {
+        if (evalTrainChart) evalTrainChart.destroy();
+        evalTrainChart = new Chart(trainEl.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: history.map(h => `Epoch ${h.epoch}`),
+            datasets: [
+              { label: 'Val ROC-AUC (%)', data: history.map(h => Number((h.val_auc * 100).toFixed(2))), borderColor: '#0284c7', backgroundColor: 'rgba(2,132,199,0.12)', fill: true, tension: 0.3, borderWidth: 2.5, yAxisID: 'y' },
+              { label: 'Val AP (%)', data: history.map(h => Number((h.val_ap * 100).toFixed(2))), borderColor: '#10b981', tension: 0.3, borderWidth: 2, yAxisID: 'y' },
+              { label: 'BCE Loss', data: history.map(h => Number(h.loss.toFixed(4))), borderColor: '#f59e0b', borderDash: [4, 4], tension: 0.3, borderWidth: 2, yAxisID: 'y1' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tickColor, font: { size: 10 } } } },
+            scales: {
+              y: { beginAtZero: true, max: 100, position: 'left', ticks: { color: tickColor, callback: v => v + '%', font: { size: 10 } }, grid: { color: gridColor } },
+              y1: { beginAtZero: true, position: 'right', ticks: { color: '#f59e0b', font: { size: 10 } }, grid: { display: false } },
+              x: { ticks: { color: tickColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // 4. Positive vs Negative Cosine Similarity Separation
+      const sepEl = document.getElementById('evalSeparationChart');
+      if (sepEl && history.length) {
+        if (evalSepChart) evalSepChart.destroy();
+        evalSepChart = new Chart(sepEl.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: history.map(h => `Epoch ${h.epoch}`),
+            datasets: [
+              { label: 'Positive Cited Pairs Sim', data: history.map(h => Number(h.val_pos_sim.toFixed(3))), borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.12)', fill: true, tension: 0.3, borderWidth: 2.5 },
+              { label: 'Negative Random Pairs Sim', data: history.map(h => Number(h.val_neg_sim.toFixed(3))), borderColor: '#f43f5e', backgroundColor: 'rgba(244,63,94,0.08)', fill: true, tension: 0.3, borderWidth: 2.5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { labels: { color: tickColor, font: { size: 10 } } } },
+            scales: {
+              y: { beginAtZero: true, max: 1.0, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } },
+              x: { ticks: { color: tickColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
     // ==========================================
-    // INITIALIZATION
+    // CORPUS & CITATION GRAPH EXPLORER PAGE
     // ==========================================
-    window.addEventListener('DOMContentLoaded', () => {
+    async function loadExplorerPage(preferredPaperId = null, preferredTitle = null) {
+      try {
+        if (!lastCorpusStats) {
+          const res = await fetch('/api/corpus/stats');
+          lastCorpusStats = await res.json();
+        }
+        const stats = lastCorpusStats;
+        const s = stats.summary || {};
+
+        document.getElementById('corp-stat-papers').innerText = (s.total_papers || 94471).toLocaleString();
+        document.getElementById('corp-stat-faiss').innerText = (s.faiss_vectors || 56433).toLocaleString();
+        document.getElementById('corp-stat-nodes').innerText = (s.graph_nodes || 92081).toLocaleString();
+        document.getElementById('corp-stat-edges').innerText = (s.directed_edges || 103482).toLocaleString();
+        document.getElementById('corp-stat-maxdeg').innerText = (s.maximum_degree || 383).toLocaleString();
+        document.getElementById('corp-stat-cov').innerText = `${(s.coverage_percent || 100.0).toFixed(1)}%`;
+
+        const hubsBody = document.getElementById('explorer-hubs-body');
+        if (hubsBody && Array.isArray(stats.top_hubs)) {
+          hubsBody.innerHTML = stats.top_hubs.map(h => `
+            <tr class="hover:bg-sky-500/10 transition">
+              <td class="px-3 py-2 font-semibold">${sanitizeText(h.title)}</td>
+              <td style="color: var(--text-muted);" class="px-3 py-2 text-[11px]">${sanitizeText(h.venue || 'Preprint / Venue')} (${h.year || 'N/A'})</td>
+              <td style="color: var(--text-muted);" class="px-3 py-2 text-right font-mono">${(h.citationCount || 0).toLocaleString()}</td>
+              <td class="px-3 py-2 text-right font-mono font-bold text-cyan-600 dark:text-cyan-400">${h.graph_degree} edges</td>
+              <td class="px-3 py-2 text-right whitespace-nowrap space-x-1.5">
+                <button onclick="fetchExplorerSubgraph('${h.paperId}', '${sanitizeText(h.title).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg bg-sky-500 text-white text-[10px] font-semibold hover:bg-sky-600 transition">Load Graph</button>
+                <button onclick="navigateTo('workspace', { paperId: '${h.paperId}', query: '${sanitizeText(h.title).replace(/'/g, "\\'")}', mode: 'seed' })" style="background: var(--pill-bg); border-color: var(--pill-border);" class="px-2 py-1 rounded-lg border text-[10px] font-semibold hover:border-sky-400 transition">Recommend</button>
+              </td>
+            </tr>
+          `).join('');
+        }
+
+        renderCorpusCharts(stats);
+
+        const targetPid = preferredPaperId || explorerCurrentPaperId || (stats.top_hubs && stats.top_hubs[0]?.paperId);
+        const targetTitle = preferredTitle || (stats.top_hubs && stats.top_hubs[0]?.title);
+        if (targetPid && (!explorerBootstrapped || preferredPaperId)) {
+          explorerBootstrapped = true;
+          fetchExplorerSubgraph(targetPid, targetTitle);
+        }
+      } catch (e) {
+        console.error('Explorer load error:', e);
+      }
+    }
+
+    async function fetchExplorerSubgraph(paperId, title = '') {
+      if (!paperId) return;
+      explorerCurrentPaperId = paperId;
+      const depth = document.getElementById('explorer-depth-select')?.value || 20;
+      if (title) {
+        const inp = document.getElementById('explorer-search-input');
+        if (inp) inp.value = title;
+      }
+      try {
+        const res = await fetch(`/api/graph/subgraph/${paperId}?max_neighbors=${depth}`);
+        const data = await res.json();
+        const seedNode = (data.nodes || []).find(n => n.group === 'seed') || (data.nodes || [])[0];
+        if (seedNode) inspectExplorerNode(seedNode);
+
+        renderD3Graph(data, {
+          svgSelector: '#explorer-graph-svg',
+          containerId: 'explorer-graph-container',
+          isExplorer: true,
+          onNodeClick: (d) => inspectExplorerNode(d)
+        });
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function reloadCurrentExplorerGraph() {
+      if (explorerCurrentPaperId) {
+        fetchExplorerSubgraph(explorerCurrentPaperId);
+      }
+    }
+
+    function inspectExplorerNode(node) {
+      explorerSelectedNode = node;
+      document.getElementById('explorer-node-title').innerText = node.full_title || node.label || 'Untitled';
+      const roleLabel = node.group === 'seed' ? 'Seed Hub' : (node.direction === 'cited_by' ? 'Citing Paper' : 'Referenced Paper');
+      document.getElementById('explorer-node-role').innerText = roleLabel;
+      document.getElementById('explorer-node-meta').innerText =
+        `${node.year || 'N/A'} • ${node.venue || 'Academic Venue'} • ${(node.citationCount || 0).toLocaleString()} citations`;
+      document.getElementById('explorer-node-abstract').innerText =
+        node.abstract ? node.abstract + '...' : 'No abstract excerpt stored for this node in the local catalog.';
+    }
+
+    function recenterExplorerOnSelected() {
+      if (explorerSelectedNode && explorerSelectedNode.id) {
+        fetchExplorerSubgraph(explorerSelectedNode.id, explorerSelectedNode.full_title || explorerSelectedNode.label);
+      }
+    }
+
+    function openSelectedExplorerNodeInWorkspace() {
+      const target = explorerSelectedNode || { id: explorerCurrentPaperId, full_title: document.getElementById('explorer-node-title')?.innerText };
+      if (target && target.id) {
+        navigateTo('workspace', { paperId: target.id, query: target.full_title || target.label || '', mode: 'seed' });
+      } else {
+        navigateTo('workspace');
+      }
+    }
+
+    function openCurrentExplorerPaperInWorkspace() {
+      if (explorerCurrentPaperId) {
+        navigateTo('workspace', {
+          paperId: explorerCurrentPaperId,
+          query: document.getElementById('explorer-search-input')?.value || '',
+          mode: 'seed'
+        });
+      } else {
+        navigateTo('workspace');
+      }
+    }
+
+    function zoomExplorerGraph(factor) {
+      if (!explorerZoomBehavior) return;
+      d3.select('#explorer-graph-svg').transition().duration(220).call(explorerZoomBehavior.scaleBy, factor);
+    }
+
+    function resetExplorerZoom() {
+      if (!explorerZoomBehavior) return;
+      d3.select('#explorer-graph-svg').transition().duration(260).call(explorerZoomBehavior.transform, d3.zoomIdentity);
+    }
+
+    function handleExplorerSearch(q) {
+      clearTimeout(explorerSearchDebounce);
+      const dd = document.getElementById('explorer-autocomplete');
+      if (!q || q.trim().length < 2) {
+        dd?.classList.add('hidden');
+        return;
+      }
+      explorerSearchDebounce = setTimeout(async () => {
+        try {
+          const res = await fetch(`/api/search?q=${encodeURIComponent(q.trim())}&limit=8`);
+          const data = await res.json();
+          const inGraph = (data.results || []).filter(r => r.in_graph);
+          const items = inGraph.length ? inGraph : (data.results || []);
+          if (!items.length) {
+            dd.classList.add('hidden');
+            return;
+          }
+          dd.innerHTML = items.map(r => `
+            <div onclick="document.getElementById('explorer-autocomplete').classList.add('hidden'); fetchExplorerSubgraph('${r.paperId}', '${sanitizeText(r.title).replace(/'/g, "\\'")}')" class="px-3 py-2 cursor-pointer hover:bg-sky-500/10 border-b last:border-b-0 flex items-center justify-between gap-2 text-xs" style="border-color: var(--card-border);">
+              <span class="font-medium truncate">${sanitizeText(r.title)}</span>
+              <span class="text-[10px] font-mono text-sky-600 dark:text-sky-400 shrink-0">${r.year || ''} ${r.in_graph ? '• Graph' : ''}</span>
+            </div>
+          `).join('');
+          dd.classList.remove('hidden');
+        } catch (e) {}
+      }, 220);
+    }
+
+    function renderCorpusCharts(stats) {
+      const isDark = document.body.classList.contains('dark');
+      const tickColor = isDark ? '#bae6fd' : '#334155';
+      const gridColor = isDark ? 'rgba(56,189,248,0.10)' : 'rgba(14,165,233,0.10)';
+
+      // Recent active years (2005+ for legible chart, fallback all)
+      const allYears = stats.year_distribution || [];
+      const recentYears = allYears.filter(y => y.year >= 2008);
+      const yrData = recentYears.length ? recentYears : allYears;
+
+      const yearEl = document.getElementById('corpusYearChart');
+      if (yearEl && yrData.length) {
+        if (corpusYearChart) corpusYearChart.destroy();
+        corpusYearChart = new Chart(yearEl.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: yrData.map(y => String(y.year)),
+            datasets: [{
+              label: 'Papers Published',
+              data: yrData.map(y => y.count),
+              backgroundColor: 'rgba(14, 165, 233, 0.80)',
+              borderRadius: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } },
+              x: { ticks: { color: tickColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      const venues = (stats.top_venues || []).slice(0, 8);
+      const venueEl = document.getElementById('corpusVenueChart');
+      if (venueEl && venues.length) {
+        if (corpusVenueChart) corpusVenueChart.destroy();
+        corpusVenueChart = new Chart(venueEl.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: venues.map(v => v.venue.length > 26 ? v.venue.slice(0, 24) + '...' : v.venue),
+            datasets: [{
+              label: 'Paper Count',
+              data: venues.map(v => v.count),
+              backgroundColor: 'rgba(6, 182, 212, 0.82)',
+              borderRadius: 5
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { beginAtZero: true, ticks: { color: tickColor, font: { size: 10 } }, grid: { color: gridColor } },
+              y: { ticks: { color: tickColor, font: { size: 10 } }, grid: { display: false } }
+            }
+          }
+        });
+      }
+    }
+
+    // ==========================================
+    // ARCHITECTURE & LIVE SYSTEM DIAGNOSTICS
+    // ==========================================
+    async function loadArchitectureDiagnostics(showNotify = false) {
+      const pill = document.getElementById('arch-health-pill');
+      const grid = document.getElementById('arch-diagnostics-grid');
+      if (!grid) return;
+
+      try {
+        const [hRes, dbRes] = await Promise.all([fetch('/api/health'), fetch('/api/db/health')]);
+        const h = await hRes.json();
+        const db = await dbRes.json();
+
+        if (pill) {
+          pill.innerText = db.ok ? 'All Systems Healthy' : 'Degraded';
+        }
+
+        grid.innerHTML = `
+          <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3 rounded-xl border">
+            <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">API Engine</div>
+            <div class="text-sm font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">${sanitizeText(h.status || 'healthy').toUpperCase()}</div>
+            <div style="color: var(--text-muted);" class="text-[10px]">FastAPI + Lifespan Singletons</div>
+          </div>
+          <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3 rounded-xl border">
+            <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">Database Backend</div>
+            <div class="text-sm font-bold text-sky-600 dark:text-sky-400 mt-0.5 font-mono">${sanitizeText(db.backend || h.database_backend)}</div>
+            <div style="color: var(--text-muted);" class="text-[10px]">Live SELECT Check: ${db.ok ? 'OK' : 'ERR'}</div>
+          </div>
+          <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3 rounded-xl border">
+            <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">Vector + Graph Store</div>
+            <div class="text-sm font-bold text-cyan-600 dark:text-cyan-400 mt-0.5">${(h.faiss_total_vectors || 0).toLocaleString()} / ${(h.graph_nodes || 0).toLocaleString()}</div>
+            <div style="color: var(--text-muted);" class="text-[10px]">FAISS Vectors / Graph Nodes</div>
+          </div>
+          <div style="background: var(--pill-bg); border-color: var(--card-border);" class="p-3 rounded-xl border">
+            <div style="color: var(--text-muted);" class="text-[9px] font-bold uppercase">Neon Records</div>
+            <div class="text-sm font-bold text-blue-600 dark:text-blue-400 mt-0.5">${db.user_count || 0} Users &bull; ${db.comment_count || 0} Comments</div>
+            <div style="color: var(--text-muted);" class="text-[10px]">Persistent Lakebase Storage</div>
+          </div>
+        `;
+        if (showNotify) showToast('System & Neon diagnostics refreshed');
+      } catch (e) {
+        if (pill) pill.innerText = 'Unavailable';
+        console.error(e);
+      }
+    }
+
+    function openDiagramModal(src, title) {
+      document.getElementById('diagram-modal-img').src = src;
+      document.getElementById('diagram-modal-title').innerText = title || 'Architecture Diagram';
+      document.getElementById('diagram-modal').classList.remove('hidden');
+    }
+
+    function closeDiagramModal() {
+      document.getElementById('diagram-modal')?.classList.add('hidden');
+    }
+
+    // ==========================================
+    // INITIALIZATION (6-PAGE ROUTER + CLERK OAUTH)
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', async () => {
       initTheme();
       updateReadingListUI();
-      fetchEvaluation();
-      executeSearch();
+      await checkAuthSession();
+
+      const params = new URLSearchParams(window.location.search);
+      const isSsoCallback =
+        window.location.pathname === '/sso-callback' ||
+        window.location.search.includes('__clerk') ||
+        window.location.hash.includes('__clerk');
+
+      if (isSsoCallback) {
+        navigateTo('login', { skipHistory: true });
+        const cbStatus = document.getElementById('clerk-callback-status');
+        const mountEl = document.getElementById('clerk-signin-mount');
+        if (cbStatus) cbStatus.classList.remove('hidden');
+        if (mountEl) mountEl.classList.add('hidden');
+        try {
+          const clerk = await ensureClerkLoaded();
+          if (clerk) {
+            await clerk.handleRedirectCallback().catch(() => {});
+            const synced = await syncClerkSessionToBackend(true);
+            if (synced) return;
+          }
+        } catch (err) {
+          console.error('SSO callback handling error:', err);
+        }
+        if (cbStatus) cbStatus.classList.add('hidden');
+        if (mountEl) mountEl.classList.remove('hidden');
+        mountClerkSignInWidget(true);
+        return;
+      }
+
+      // Preload Clerk cleanly in background without blocking initial page render
+      ensureClerkLoaded().then(async (clerk) => {
+        if (clerk && clerk.session && !currentUser) {
+          await syncClerkSessionToBackend(false);
+        }
+      }).catch(() => {});
+
+      const paramPage = params.get('page');
+      const legacyView = params.get('view');
+      const hashPage = (window.location.hash || '').replace('#', '');
+      const storedPage = sessionStorage.getItem('scholar_active_page');
+
+      const validPages = ['overview', 'workspace', 'evaluation', 'explorer', 'architecture', 'login'];
+      let initialPage = 'overview';
+
+      if (validPages.includes(paramPage)) {
+        initialPage = paramPage;
+      } else if (legacyView === 'workspace') {
+        initialPage = 'workspace';
+      } else if (validPages.includes(hashPage)) {
+        initialPage = hashPage;
+      } else if (validPages.includes(storedPage)) {
+        initialPage = storedPage;
+      }
+
+      navigateTo(initialPage, { skipHistory: true });
     });
   </script>
 </body>
